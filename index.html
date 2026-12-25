@@ -1246,14 +1246,14 @@ function renderLLM(){
   if(document.activeElement!==$('#llmBase')) $('#llmBase').value=S.llm.base;
   var pill=$('#analystPill'), info=$('#analystInfo');
   if(p==='off'){ pill.textContent='ENGINE'; pill.className='pill'; info.textContent='Built-in ICT formula engine'; }
-  else { pill.textContent='AI · '+p.toUpperCase(); pill.className='pill ok'; info.textContent=llmLabel()+(S.llm.key?' · key saved in this browser':' · add an API key in Settings'); }
+  else { pill.textContent='AI · '+p.toUpperCase(); pill.className='pill ok'; info.textContent=llmLabel()+' · '+(keyNow()?keyDiag():'no key yet — paste it in Settings'); }
   renderFeed();
 }
 function updateAnalystInfo(){
   if(!llmOn()) return;
   var pill=$('#analystPill'), info=$('#analystInfo');
   pill.textContent='AI · '+S.llm.provider.toUpperCase(); pill.className='pill ok';
-  info.textContent=llmLabel()+(S.llm.key?' · key saved in this browser':' · add an API key in Settings');
+  info.textContent=llmLabel()+' · '+(keyNow()?keyDiag():'no key yet — paste it in Settings');
 }
 function renderAll(){
   renderDial(); renderSignal(); renderTicker(); renderOhlc(); renderNews();
@@ -1266,8 +1266,43 @@ function llmEndpoint(){
   return p==='openai'?'https://api.openai.com/v1/chat/completions':p==='openrouter'?'https://openrouter.ai/api/v1/chat/completions':(S.llm.base||'');
 }
 function llmModelName(){ return S.llm.model||DEFAULT_MODEL[S.llm.provider]||''; }
+function cleanKey(v){
+  return String(v==null?'':v)
+    .replace(/[\u200B-\u200D\u2060\uFEFF]/g,'')
+    .replace(/^[\s'"\u201C\u201D\u2018\u2019]+|[\s'"\u201C\u201D\u2018\u2019]+$/g,'')
+    .replace(/^Bearer\s+/i,'')
+    .replace(/\s+/g,'');
+}
+function keyNow(){
+  var el=$('#llmKey');
+  if(el&&el.value){ var c=cleanKey(el.value); if(c!==(S.llm.key||'')){ S.llm.key=c; STORE.set('xaudesk.llm.key',S.llm.key); } }
+  return cleanKey(S.llm.key);
+}
+function keyDiag(){
+  var k=keyNow();
+  if(!k) return 'no key saved yet';
+  return 'key '+k.slice(0,9)+'… · '+k.length+' chars';
+}
+function keyProblem(){
+  var k=keyNow(), p=S.llm.provider;
+  if(!k) return 'API key is missing — paste it from the provider dashboard.';
+  if(/[^\x21-\x7E]/.test(k)) return 'the key contains characters outside A–Z / 0–9 (often a phone keyboard, a password autofill or hidden symbols). Clear the field and paste the key again.';
+  if(p==='openrouter'&&!/^sk-or-/.test(k)) return (/^sk-/.test(k)?'this looks like an OpenAI key (sk-…), not an OpenRouter key. ':'')+'OpenRouter keys start with sk-or-v1- — with anything else OpenRouter answers \u201CMissing Authentication header\u201D.';
+  if(p==='openai'&&!/^sk-/.test(k)) return 'OpenAI keys start with sk-.';
+  return null;
+}
+function llmErrText(status,mm){
+  var m=String(mm||'').replace(/\s+/g,' ').slice(0,160);
+  if(status===401){
+    if(/missing authentication header/i.test(m)) return 'HTTP 401 · the provider did not accept the key format (OpenRouter expects \u201CBearer sk-or-v1-…\u201D). Clear the API key field and paste the full key from openrouter.ai/keys.';
+    if(/user not found|invalid api key|no auth credentials|incorrect api key|no cookie auth/i.test(m)) return 'HTTP 401 · the provider rejected this key ('+m+'). Copy the key again from the provider dashboard.';
+  }
+  if(status===402) return 'HTTP 402 · the provider account has no credit for this model ('+m+').';
+  if(status===404) return 'HTTP 404 · model id not found for this provider ('+m+').';
+  return 'HTTP '+status+(m?' · '+m:'');
+}
 function llmHeaders(){
-  var h={'Content-Type':'application/json','Authorization':'Bearer '+S.llm.key};
+  var h={'Content-Type':'application/json','Authorization':'Bearer '+keyNow()};
   if(S.llm.provider==='openrouter'){ h['HTTP-Referer']=location.href.split('#')[0]; h['X-Title']='XAU-DESK'; }
   return h;
 }
@@ -1302,15 +1337,15 @@ function parseLLM(text){
   return {signal:sig,confidence:num(o.confidence),reasoning:String(o.reasoning||'').slice(0,800),entry:num(o.entry),sl:num(o.stopLoss!=null?o.stopLoss:o.sl),tp1:num(o.tp1),tp2:num(o.tp2)};
 }
 function callLLM(lv){
-  var url=llmEndpoint(), model=llmModelName();
+  var url=llmEndpoint(), model=llmModelName(), bad=keyProblem();
+  if(bad) return Promise.reject(new Error(bad));
   if(!url) return Promise.reject(new Error('endpoint URL is missing (Settings)'));
-  if(!S.llm.key) return Promise.reject(new Error('API key is missing (Settings)'));
   if(!model) return Promise.reject(new Error('model id is missing (Settings)'));
   var body={model:model,temperature:0.2,max_tokens:600,messages:[{role:'system',content:SYSPROMPT},{role:'user',content:'7-point ICT data:\n'+JSON.stringify(llmPayload(lv))}]};
   return fetch(url,{method:'POST',headers:llmHeaders(),body:JSON.stringify(body)}).then(function(r){
     return r.text().then(function(t){
       var j=null; try{j=JSON.parse(t)}catch(e){}
-      if(!r.ok){ var mm=j&&j.error&&(j.error.message||j.error); throw new Error('HTTP '+r.status+(mm?' · '+String(mm).slice(0,140):'')); }
+      if(!r.ok){ var mm=j&&j.error&&(j.error.message||j.error); throw new Error(llmErrText(r.status,mm)); }
       var content=j&&j.choices&&j.choices[0]&&j.choices[0].message&&j.choices[0].message.content;
       if(!content) throw new Error('empty reply');
       return parseLLM(content);
@@ -1319,12 +1354,15 @@ function callLLM(lv){
 }
 function testAI(){
   var url=llmEndpoint(), model=llmModelName(), info=$('#llmTestInfo');
-  if(!url||!S.llm.key||!model){ info.textContent='Add the endpoint, key and model first.'; toast('AI analyst needs an endpoint, key and model'); return; }
-  info.textContent='Testing the connection…';
+  if(!url){ info.textContent='Add the endpoint URL first (Custom provider).'; toast('AI analyst needs an endpoint URL'); flash($('#llmRowBase')); return; }
+  var bad=keyProblem();
+  if(bad){ info.textContent='Cannot test yet — '+bad; toast('AI key problem: '+bad); flash($('#llmRowKey')); return; }
+  if(!model){ info.textContent='Add the model id first (e.g. google/gemini-3.5-flash for OpenRouter).'; toast('AI analyst needs a model id'); flash($('#llmRowModel')); return; }
+  info.textContent='Testing the connection… ('+keyDiag()+' · '+model+')';
   fetch(url,{method:'POST',headers:llmHeaders(),body:JSON.stringify({model:model,max_tokens:8,messages:[{role:'user',content:'Reply with the single word: ok'}]})})
     .then(function(r){ return r.text().then(function(t){
-      if(!r.ok){ var j=null; try{j=JSON.parse(t)}catch(e){}; var mm=j&&j.error&&(j.error.message||j.error); throw new Error('HTTP '+r.status+(mm?' · '+String(mm).slice(0,140):'')); }
-      info.textContent='Connection works — the model answered. A scan now sends it the 7 ICT checks.';
+      if(!r.ok){ var j=null; try{j=JSON.parse(t)}catch(e){}; var mm=j&&j.error&&(j.error.message||j.error); throw new Error(llmErrText(r.status,mm)); }
+      info.textContent='Connection works — the model answered ('+keyDiag()+' · '+model+'). A scan now sends it the 7 ICT checks.';
       toast('AI analyst connection OK');
     });})
     .catch(function(e){ info.textContent='Failed: '+e.message; toast('AI connection failed: '+e.message); });
@@ -1349,8 +1387,9 @@ function runScan(auto){
     fetchTV().catch(function(){}).then(function(){
       if(S.candleState!=='ok') refreshCandles().catch(function(){});
       recompute();
-      var lv=S.live;
-      if(llmOn()&&S.llm.key&&llmModelName()){
+      var lv=S.live, kp=llmOn()?keyProblem():null;
+      if(kp) S.llmNote='AI analyst not called · '+kp;
+      if(llmOn()&&!kp&&llmModelName()){
         S.llmBusy=true; renderSignal();
         callLLM(lv).then(function(res){ S.llmBusy=false; S.llmResult=res; S.llmNote=null; afterScan(auto,btn,lv); },
           function(err){ S.llmBusy=false; S.llmNote='AI analyst failed: '+err.message+' — showing the engine verdict.'; afterScan(auto,btn,lv); });
@@ -1613,11 +1652,13 @@ function bindEvents(){
   $('#llmProvider').addEventListener('change',function(){
     S.llm.provider=this.value; STORE.set('xaudesk.llm.provider',S.llm.provider);
     S.llmResult=null; S.llmNote=null; $('#llmTestInfo').textContent='Not tested yet. The key is only used when you run a scan.';
-    renderLLM(); renderAll();
+    renderLLM(); updateAnalystInfo(); renderAll();
     toast(llmOn()?'AI analyst set to '+llmLabel()+' — add a key, then Scan Signal':'AI analyst off — using the built-in ICT engine');
   });
   $('#llmModel').addEventListener('input',function(){ S.llm.model=this.value.trim(); STORE.set('xaudesk.llm.model',S.llm.model); updateAnalystInfo(); });
-  $('#llmKey').addEventListener('input',function(){ S.llm.key=this.value.trim(); STORE.set('xaudesk.llm.key',S.llm.key); updateAnalystInfo(); });
+  $('#llmKey').addEventListener('input',function(){ S.llm.key=cleanKey(this.value); STORE.set('xaudesk.llm.key',S.llm.key); updateAnalystInfo(); });
+  $('#llmKey').addEventListener('change',function(){ this.value=cleanKey(this.value); S.llm.key=this.value; STORE.set('xaudesk.llm.key',S.llm.key); updateAnalystInfo(); });
+  $('#llmKey').addEventListener('blur',function(){ this.value=cleanKey(this.value); S.llm.key=this.value; STORE.set('xaudesk.llm.key',S.llm.key); updateAnalystInfo(); });
   $('#llmBase').addEventListener('input',function(){ S.llm.base=this.value.trim(); STORE.set('xaudesk.llm.base',S.llm.base); });
   $('#llmTest').addEventListener('click',testAI);
   $('#llmModel').addEventListener('change',function(){ renderLLM(); });
