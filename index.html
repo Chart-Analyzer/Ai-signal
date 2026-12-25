@@ -599,12 +599,16 @@ select.field{appearance:none;padding-right:28px;background-image:linear-gradient
           <div><b>API key</b><small>Optional if GEMINI_API_KEY is set on the Worker; otherwise stored in this browser (localStorage).</small></div>
           <input id="llmKey" class="field" type="password" placeholder="sk-…" autocomplete="off" spellcheck="false"/>
         </div>
+        <div class="set-row" id="llmRowWorker">
+          <div><b>Worker URL</b><small>Connected Cloudflare Worker proxy for /tv, /candles, /ai, and /signals.</small></div>
+          <input id="workerUrl" class="field" type="url" value="https://ai.xingxuongg168.workers.dev" autocomplete="off" spellcheck="false"/>
+        </div>
         <div class="set-row" id="llmRowBase" hidden>
           <div><b>Endpoint URL</b><small>Full chat-completions URL of your OpenAI-compatible provider.</small></div>
           <input id="llmBase" class="field" type="text" placeholder="https://…/v1/chat/completions" autocomplete="off" spellcheck="false"/>
         </div>
-        <div class="set-row" id="llmRowTest" hidden>
-          <div><b>Connection</b><small id="llmTestInfo">Not tested yet. The key is only used when you run a scan.</small></div>
+        <div class="set-row" id="llmRowTest">
+          <div><b>Connection</b><small id="llmTestInfo">Not tested yet. Tests Worker health and AI route.</small></div>
           <button class="btn ghost sm" id="llmTest">Test AI connection</button>
         </div>
       </div>
@@ -808,7 +812,7 @@ var esc=function(s){ return String(s==null?'':s).replace(/[&<>"']/g,function(c){
 var NEWS=[['09:30','CN · Caixin Manufacturing PMI'],['14:00','EU · German ZEW sentiment'],['17:30','UK · BoE speakers'],['20:30','US · Core PCE'],['22:00','US · Consumer Confidence']];
 
 /* Worker integration */
-var WORKER_BASE='https://ai.xingxuongg168.workers.dev';
+var DEFAULT_WORKER_BASE='https://ai.xingxuongg168.workers.dev';
 var TV_SYMBOL='OANDA:XAUUSD';
 var TV_TFS=['5','15','60','240'];
 var TV_PER=['RSI','MACD.macd','MACD.signal','EMA20','EMA50','EMA200','Stoch.K','Stoch.D','ADX','VWMA','Recommend.All','ATR'];
@@ -828,6 +832,7 @@ var STORE={
   get:function(k,fb){ try{var v=localStorage.getItem(k); return v==null?fb:JSON.parse(v);}catch(e){return fb;} },
   set:function(k,v){ try{localStorage.setItem(k,JSON.stringify(v));}catch(e){} }
 };
+var WORKER_BASE=STORE.get('xaudesk.worker',DEFAULT_WORKER_BASE)||DEFAULT_WORKER_BASE;
 
 var S={
   tf:'M5', tv:null, tvAt:0, tvErr:null, tvPrice:0, xag:null, htf:0,
@@ -837,7 +842,7 @@ var S={
   threshold:4, newsGate:true, autoWatch:false, sound:true,
   log:STORE.get('xaudesk.log',[]).filter(function(r){return r.side==='BUY'||r.side==='SELL';}),
   scanning:false, scanStep:-1, view:'chart', lastBar:null, ohlcVerified:false,
-  llm:{provider:STORE.get('xaudesk.llm.provider','gemini'),model:STORE.get('xaudesk.llm.model',''),key:STORE.get('xaudesk.llm.key',''),base:STORE.get('xaudesk.llm.base','')},
+  llm:{provider:STORE.get('xaudesk.llm.provider','off'),model:STORE.get('xaudesk.llm.model',''),key:STORE.get('xaudesk.llm.key',''),base:STORE.get('xaudesk.llm.base','')},
   llmResult:null, llmBusy:false, llmNote:null
 };
 
@@ -1294,14 +1299,19 @@ function renderLLM(){
   var p=S.llm.provider;
   if(p!=='off'&&p!=='openai'&&p!=='openrouter'&&p!=='gemini'&&p!=='custom') p=S.llm.provider='off';
   $('#llmProvider').value=p;
-  $('#llmRowModel').hidden=(p==='off'); $('#llmRowKey').hidden=(p==='off'); $('#llmRowBase').hidden=(p!=='custom'); $('#llmRowTest').hidden=(p==='off');
+  $('#llmRowModel').hidden=(p==='off');
+  $('#llmRowKey').hidden=(p==='off');
+  $('#llmRowWorker').hidden=false;
+  $('#llmRowBase').hidden=(p!=='custom');
+  $('#llmRowTest').hidden=false;
+  if($('#workerUrl') && document.activeElement!==$('#workerUrl')) $('#workerUrl').value=WORKER_BASE;
   if(document.activeElement!==$('#llmModel')) { $('#llmModel').value=S.llm.model; $('#llmModel').placeholder=DEFAULT_MODEL[p]||'model id'; }
   if(document.activeElement!==$('#llmKey')) $('#llmKey').value=S.llm.key||'';
   $('#llmKey').placeholder=(p==='gemini')?'optional if Worker secret is set (AIza…)':'sk-…';
   if(document.activeElement!==$('#llmBase')) $('#llmBase').value=S.llm.base;
   var pill=$('#analystPill'), info=$('#analystInfo');
-  if(p==='off'){ pill.textContent='ENGINE'; pill.className='pill'; info.textContent='Built-in ICT formula engine'; }
-  else { pill.textContent='AI · '+p.toUpperCase(); pill.className='pill ok'; info.textContent=llmLabel()+' · Worker proxy'; }
+  if(p==='off'){ pill.textContent='ENGINE'; pill.className='pill'; info.textContent='Built-in ICT formula engine · '+WORKER_BASE; }
+  else { pill.textContent='AI · '+p.toUpperCase(); pill.className='pill ok'; info.textContent=llmLabel()+' · '+WORKER_BASE; }
   renderFeed();
 }
 function updateAnalystInfo(){ renderLLM(); }
@@ -1386,7 +1396,18 @@ function callLLM(lv){
 }
 function testAI(){
   var info=$('#llmTestInfo'), model=llmModelName();
-  info.textContent='Testing Worker /ai ('+S.llm.provider+' · '+model+')…';
+  if(S.llm.provider==='off'){
+    info.textContent='Testing Worker connection ('+WORKER_BASE+')…';
+    fetch(WORKER_BASE+'/',{cache:'no-store'}).then(function(r){
+      return r.text().then(function(t){
+        if(!r.ok) throw new Error('HTTP '+r.status);
+        info.textContent='Worker connected ('+WORKER_BASE+') · AI analyst is Off.';
+        toast('Worker connection OK');
+      });
+    }).catch(function(e){ info.textContent='Failed: '+e.message; toast('Worker failed: '+e.message); });
+    return;
+  }
+  info.textContent='Testing AI connection via '+WORKER_BASE+' ('+S.llm.provider+' · '+model+')…';
   fetch(WORKER_BASE+'/ai',{
     method:'POST',
     headers:{'Content-Type':'application/json'},
@@ -1396,8 +1417,8 @@ function testAI(){
       var j=null; try{j=JSON.parse(t)}catch(e){}
       if(!r.ok) throw new Error((j&&j.error&&(j.error.message||j.error))||('HTTP '+r.status));
       var txt=String(extractWorkerText(j,S.llm.provider)).trim().slice(0,24);
-      info.textContent='Worker OK — answered “'+txt+'”.';
-      toast('AI analyst connection OK');
+      info.textContent='AI connection OK — answered “'+txt+'” via '+WORKER_BASE+'.';
+      toast('AI connection OK');
     });
   }).catch(function(e){ info.textContent='Failed: '+e.message; toast('AI connection failed: '+e.message); });
 }
@@ -1566,10 +1587,19 @@ function bindEvents(){
   $('#setMsnr').addEventListener('click',function(){ S.smart.skipMsnr=!S.smart.skipMsnr; afterSmart(); });
   $('#setAtr').addEventListener('click',function(){ S.smart.atrStop=!S.smart.atrStop; afterSmart(); });
   $('#setSes').addEventListener('click',function(){ S.smart.session=!S.smart.session; afterSmart(); });
-  $('#btnReset').addEventListener('click',function(){ armAll(false); S.threshold=4; S.autoWatch=false; S.sound=true; S.newsGate=true; S.smart={htf:true,skipMsnr:true,atrStop:true,session:true}; renderSettings(); recompute(); renderAll(); });
+  $('#btnReset').addEventListener('click',function(){
+    armAll(false); S.threshold=4; S.autoWatch=false; S.sound=true; S.newsGate=true;
+    WORKER_BASE=DEFAULT_WORKER_BASE; STORE.set('xaudesk.worker',WORKER_BASE);
+    S.smart={htf:true,skipMsnr:true,atrStop:true,session:true}; renderSettings(); recompute(); renderAll();
+  });
   $('#llmProvider').addEventListener('change',function(){ S.llm.provider=this.value; STORE.set('xaudesk.llm.provider',this.value); renderLLM(); });
   $('#llmModel').addEventListener('input',function(){ S.llm.model=this.value.trim(); STORE.set('xaudesk.llm.model',S.llm.model); });
   $('#llmKey').addEventListener('input',function(){ S.llm.key=cleanKey(this.value); STORE.set('xaudesk.llm.key',S.llm.key); });
+  $('#workerUrl').addEventListener('change',function(){
+    var val=(this.value||'').trim().replace(/\/+$/,'')||DEFAULT_WORKER_BASE;
+    WORKER_BASE=val; this.value=val; STORE.set('xaudesk.worker',val);
+    renderFeed(); updateAnalystInfo(); toast('Worker URL updated');
+  });
   $('#llmBase').addEventListener('input',function(){ S.llm.base=this.value.trim(); STORE.set('xaudesk.llm.base',S.llm.base); });
   $('#llmTest').addEventListener('click',testAI);
 }
