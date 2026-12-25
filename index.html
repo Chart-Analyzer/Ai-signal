@@ -587,16 +587,16 @@ select.field{appearance:none;padding-right:28px;background-image:linear-gradient
             <option value="off">Off — built-in engine</option>
             <option value="openai">OpenAI</option>
             <option value="openrouter">OpenRouter</option>
-            <option value="gemini">Google Gemini (gemini-3.5-flash) — paste your key</option>
+            <option value="gemini">Google Gemini (gemini-2.5-flash) — paste your key</option>
             <option value="custom">Custom (OpenAI-compatible)</option>
           </select>
         </div>
         <div class="set-row" id="llmRowModel" hidden>
-          <div><b>Model id</b><small>e.g. gpt-4o-mini (OpenAI) · google/gemini-2.5-flash (OpenRouter) · gemini-3.5-flash (Google Gemini)</small></div>
+          <div><b>Model id</b><small>e.g. gpt-4o-mini (OpenAI) · google/gemini-2.5-flash (OpenRouter) · gemini-2.5-flash (Google Gemini)</small></div>
           <input id="llmModel" class="field" type="text" placeholder="model id" autocomplete="off" spellcheck="false"/>
         </div>
         <div class="set-row" id="llmRowKey" hidden>
-          <div><b>API key</b><small>Not stored in this page — paste your own key and it is kept only in this browser (localStorage). Sent only to the provider you pick, when you press Scan Signal. Gemini keys (AIza… / AQ.…) come from aistudio.google.com/apikey.</small></div>
+          <div><b>API key</b><small>Optional if GEMINI_API_KEY is set on the Worker; otherwise stored in this browser (localStorage).</small></div>
           <input id="llmKey" class="field" type="password" placeholder="sk-…" autocomplete="off" spellcheck="false"/>
         </div>
         <div class="set-row" id="llmRowBase" hidden>
@@ -660,13 +660,12 @@ function xd2(v){return v==null||!isFinite(v)?'–':Number(v).toLocaleString('en-
 function xr(v,d){if(v==null||!isFinite(v))return null;var p=Math.pow(10,d);return Math.round(v*p)/p;}
 function atr14Of(c){
   var n=c.length; if(n<20) return null; var i,p=n-15;
-  var tr=Math.max(c[p].h-c[p].l,Math.abs(c[p].h-c[p-1].c),Math.abs(c[p].l-c[p-1].c)); var a=tr;
-  for(i=p+1;i<n;i++){ tr=Math.max(c[i].h-c[i].l,Math.abs(c[i].h-c[i-1].c),Math.abs(c[i].l-c[i-1].c)); a=(a*13+tr)/14; }
+  var tr=Math.max(c[p].h-c[p].l,Math.abs(c[p].h-c[p].c),Math.abs(c[p].l-c[p].c)); var a=tr;
+  for(i=p+1;i<n;i++){ tr=Math.max(c[i].h-c[i].l,Math.abs(c[i].h-c[i].c),Math.abs(c[i].l-c[i].c)); a=(a*13+tr)/14; }
   return a;
 }
 function emaOf(vals,len){var k=2/(len+1),e=vals[0],out=[e],i;for(i=1;i<vals.length;i++){e=vals[i]*k+e*(1-k);out.push(e);}return out;}
 
-/* inp = {c5, d5, cMacro, tf, macro, enabled:{ICT:bool,..}, threshold, newsBlocked} */
 function xdAnalyze(inp){
   var c5=inp.c5||[],d5=inp.d5||[],en=inp.enabled||{},tf=inp.tf||'M5',n=c5.length;
   var items={ICT:{on:false,dir:0,note:'No unfilled gap near price'},MSNR:{on:false,dir:0,note:'Mid-range'},SMC:{on:false,dir:0,note:'No structure break'},CRT:{on:false,dir:0,note:'No range sweep'},SMT:{on:false,dir:0,note:'No XAU / PAXG divergence'},LIQ:{on:false,dir:0,note:'No liquidity sweep'},CISD:{on:false,dir:0,note:'No delivery shift'}};
@@ -675,7 +674,6 @@ function xdAnalyze(inp){
   }
   var last=c5[n-1],prev=c5[n-2],prev2=c5[n-3],px=last.c,i,j,k;
 
-  /* 1 · ICT — fair value gap (imbalance) holding near price, last 20 bars */
   var ict=items.ICT;
   for(i=n-3;i>=Math.max(3,n-22);i--){
     var a=c5[i-2],b=c5[i];
@@ -689,14 +687,12 @@ function xdAnalyze(inp){
   }
   items.ICT=ict;
 
-  /* 2 · MSNR — major support / resistance zone (40-bar swing) */
   var hi=-Infinity,lo=Infinity;
   for(i=Math.max(0,n-44);i<=n-4;i++){if(c5[i].h>hi)hi=c5[i].h;if(c5[i].l<lo)lo=c5[i].l;}
   if(px-lo<=1.5)items.MSNR={on:true,dir:1,note:'Testing 40-bar support '+xd2(lo),level:lo};
   else if(hi-px<=1.5)items.MSNR={on:true,dir:-1,note:'Testing 40-bar resistance '+xd2(hi),level:hi};
   else items.MSNR={on:false,dir:0,note:'Mid-range · S '+xd1(lo)+' / R '+xd1(hi),level:null};
 
-  /* 3 · SMC — break of structure within the last 5 closed bars */
   for(k=n-2;k>=Math.max(n-7,32);k--){
     var hh=-Infinity,ll=Infinity;
     for(j=k-30;j<k;j++){if(c5[j].h>hh)hh=c5[j].h;if(c5[j].l<ll)ll=c5[j].l;}
@@ -704,7 +700,6 @@ function xdAnalyze(inp){
     if(c5[k].c<ll-0.03){items.SMC={on:true,dir:-1,note:'Bearish BOS below '+xd2(ll),level:ll};break;}
   }
 
-  /* 4 · CRT — 3-bar range swept, close back inside (last 4 closed bars) */
   for(k=n-2;k>=Math.max(n-5,4);k--){
     var rH=-Infinity,rL=Infinity;
     for(j=k-3;j<k;j++){if(c5[j].h>rH)rH=c5[j].h;if(c5[j].l<rL)rL=c5[j].l;}
@@ -712,7 +707,6 @@ function xdAnalyze(inp){
     if(c5[k].h>rH+0.05&&c5[k].c<rH-0.08){items.CRT={on:true,dir:-1,note:'Swept '+xd1(rH)+' high, closed back inside',level:rH};break;}
   }
 
-  /* 5 · SMT — the second gold market (PAXG) fails to confirm gold's swing extreme (last 8 closed bars) */
   if(d5.length===n){
     for(k=n-2;k>=Math.max(n-9,16);k--){
       var gLo2=Infinity,gHi2=-Infinity,dLo=Infinity,dHi=-Infinity,cnt=0;
@@ -726,7 +720,6 @@ function xdAnalyze(inp){
     }
   }
 
-  /* 6 · LIQ — liquidity sweep (last 3 closed bars) */
   for(k=n-2;k>=Math.max(n-4,20);k--){
     var lh=-Infinity,llm=Infinity;
     for(j=k-16;j<k;j++){if(c5[j].h>lh)lh=c5[j].h;if(c5[j].l<llm)llm=c5[j].l;}
@@ -734,7 +727,6 @@ function xdAnalyze(inp){
     if(c5[k].h>lh+0.05&&c5[k].c<lh-0.15){items.LIQ={on:true,dir:-1,note:'Buy-side liquidity swept at '+xd2(lh),level:lh};break;}
   }
 
-  /* 7 · CISD — close through the open of the last opposing candle (last 3 closed bars) */
   for(k=n-2;k>=Math.max(n-3,10);k--){
     var lvl=null;
     if(c5[k].c>c5[k].o){
@@ -746,7 +738,6 @@ function xdAnalyze(inp){
     }
   }
 
-  /* score  (smart.skipMsnr = MSNR stays on the dial but is not voted) */
   var smart=inp.smart||{};
   var enCount=0,bull=0,bear=0,q,it;
   for(q=0;q<XD_ORDER.length;q++){
@@ -807,7 +798,6 @@ function xdAnalyze(inp){
 'use strict';
 var $=function(s,el){return (el||document).querySelector(s)};
 var $$=function(s,el){return Array.prototype.slice.call((el||document).querySelectorAll(s))};
-var clamp=function(v,a,b){return Math.max(a,Math.min(b,v))};
 var fmt=function(v,d){ if(d==null)d=2; return (v==null||!isFinite(v))?'–':Number(v).toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d}); };
 var pad=function(n){return String(n).padStart(2,'0')};
 var g7=function(ts){return new Date(ts+7*3600e3)};
@@ -816,6 +806,9 @@ var hm=function(ts){var d=g7(ts);return pad(d.getUTCHours())+':'+pad(d.getUTCMin
 var iso7=function(ts){var d=g7(ts);return d.getUTCFullYear()+'-'+pad(d.getUTCMonth()+1)+'-'+pad(d.getUTCDate())+'T'+pad(d.getUTCHours())+':'+pad(d.getUTCMinutes())+':'+pad(d.getUTCSeconds())+'+07:00'};
 var esc=function(s){ return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]}); };
 var NEWS=[['09:30','CN · Caixin Manufacturing PMI'],['14:00','EU · German ZEW sentiment'],['17:30','UK · BoE speakers'],['20:30','US · Core PCE'],['22:00','US · Consumer Confidence']];
+
+/* Worker integration */
+var WORKER_BASE='https://ai.xingxuongg168.workers.dev';
 var TV_SYMBOL='OANDA:XAUUSD';
 var TV_TFS=['5','15','60','240'];
 var TV_PER=['RSI','MACD.macd','MACD.signal','EMA20','EMA50','EMA200','Stoch.K','Stoch.D','ADX','VWMA','Recommend.All','ATR'];
@@ -829,9 +822,7 @@ var KEYS=['M5','M15','H1'];
 var BUCKET={M5:300000,M15:900000,H1:3600000};
 var BARS={M5:{okx:'5m',gate:'5m',cb:300},M15:{okx:'15m',gate:'15m',cb:900},H1:{okx:'1H',gate:'1h',cb:3600}};
 var SYSPROMPT='You are an ICT / SMC signal analyst for XAUUSD (gold). You receive a 7-point formula computed on real 5m, 15m and H1 gold candles aligned to the live TradingView spot price, plus TradingView indicator context. The formula: ICT = fair value gap holding near price; MSNR = price testing a major 40-bar support/resistance zone; SMC = break of structure; CRT = range sweep with a close back inside; SMT = gold vs PAXG divergence at a swing extreme; LIQ = liquidity sweep; CISD = delivery shift (close through the open of the last opposing candle). Follow the formula: a BUY or SELL needs at least 4 of the 7 checks aligned on the same side, and you must not invent checks that are off. Use the TradingView context (EMA20/50/200, RSI, MACD, ADX) only as supporting evidence. Reply with strict JSON and nothing else: {"signal":"BUY"|"SELL"|"NO_TRADE","confidence":0-100,"reasoning":"max 90 words, plain English, name the checks that aligned and the ones missing","entry":number,"stopLoss":number,"tp1":number,"tp2":number}. Levels: entry = current price; stopLoss beyond the nearest swing (about 1x the recent 5m range) on the wrong side of entry; tp1 at least 1x risk, tp2 at least 2x risk; if NO_TRADE set entry, stopLoss, tp1 and tp2 to null.';
-var DEFAULT_MODEL={openai:'gpt-4o-mini',openrouter:'google/gemini-2.5-flash',gemini:'gemini-3.5-flash',custom:''};
-/* No API key is stored in this page: paste your own key in Settings (kept in this browser only). */
-var GEMINI_HOST='https://generativelanguage.googleapis.com/v1beta/models/';
+var DEFAULT_MODEL={openai:'gpt-4o-mini',openrouter:'google/gemini-2.5-flash',gemini:'gemini-2.5-flash',custom:''};
 
 var STORE={
   get:function(k,fb){ try{var v=localStorage.getItem(k); return v==null?fb:JSON.parse(v);}catch(e){return fb;} },
@@ -849,44 +840,42 @@ var S={
   llm:{provider:STORE.get('xaudesk.llm.provider','gemini'),model:STORE.get('xaudesk.llm.model',''),key:STORE.get('xaudesk.llm.key',''),base:STORE.get('xaudesk.llm.base','')},
   llmResult:null, llmBusy:false, llmNote:null
 };
-/* one-time migration: default the AI analyst to Google Gemini — the key is never embedded */
-(function(){
-  var v=STORE.get('xaudesk.ai.build','');
-  if(v==='gemini-3.5-flash-2') return;
-  if(S.llm.provider==='off'||!S.llm.provider) S.llm.provider='gemini';
-  if(!S.llm.model) S.llm.model=DEFAULT_MODEL.gemini;
-  /* drop the revoked key that shipped with the first build of this page */
-  if(S.llm.key&&/^AQ\.Ab8RN6/.test(S.llm.key)){ S.llm.key=''; STORE.set('xaudesk.llm.key',''); }
-  STORE.set('xaudesk.ai.build','gemini-3.5-flash-2');
-  STORE.set('xaudesk.llm.provider',S.llm.provider);
-  STORE.set('xaudesk.llm.model',S.llm.model);
-})();
 
-/* ---------- network ---------- */
-function getJSON(url,ms){
+/* ---------- network (Worker first + direct fallback) ---------- */
+function getJSON(url,ms,fallbackUrl){
   var ctl=new AbortController(), to=setTimeout(function(){ctl.abort()},ms||8000);
   return fetch(url,{signal:ctl.signal,cache:'no-store'}).then(function(r){
     if(!r.ok) throw new Error('HTTP '+r.status);
     return r.json();
-  }).then(function(j){ clearTimeout(to); return j; },function(e){ clearTimeout(to); throw e; });
+  }).then(function(j){ clearTimeout(to); return j; },function(e){
+    clearTimeout(to);
+    if(fallbackUrl) return getJSON(fallbackUrl,ms,null);
+    throw e;
+  });
 }
 function tvFields(){
   var f=['close','change','change_abs','open','high','low','prev_close','volume'],i,j;
   for(i=0;i<TV_TFS.length;i++){ for(j=0;j<TV_PER.length;j++) f.push(TV_PER[j]+'|'+TV_TFS[i]); }
   return f.join(',');
 }
-var TV_URL='https://scanner.tradingview.com/symbol?symbol='+encodeURIComponent(TV_SYMBOL)+'&fields='+encodeURIComponent(tvFields());
-var XAG_URL='https://scanner.tradingview.com/symbol?symbol='+encodeURIComponent('OANDA:XAGUSD')+'&fields=close,change';
+function tvUrlFor(sym,fields){
+  return WORKER_BASE+'/tv?symbol='+encodeURIComponent(sym)+'&fields='+encodeURIComponent(fields);
+}
+function tvDirectFor(sym,fields){
+  return 'https://scanner.tradingview.com/symbol?symbol='+encodeURIComponent(sym)+'&fields='+encodeURIComponent(fields);
+}
 function tvVal(tf,name){ if(!S.tv) return null; var v=S.tv[name+'|'+tf]; return (v==null||!isFinite(v))?null:v; }
 
 function fetchTV(){
-  return getJSON(TV_URL,7000).then(function(d){
+  var f=tvFields();
+  return getJSON(tvUrlFor(TV_SYMBOL,f),7000,tvDirectFor(TV_SYMBOL,f)).then(function(d){
     if(!d||typeof d.close!=='number') throw new Error('TradingView sent no price');
     onTV(d); return d;
   });
 }
 function fetchXag(){
-  return getJSON(XAG_URL,6000).then(function(d){ if(d&&typeof d.close==='number') S.xag=d; }).catch(function(){});
+  return getJSON(tvUrlFor('OANDA:XAGUSD','close,change'),6000,tvDirectFor('OANDA:XAGUSD','close,change'))
+    .then(function(d){ if(d&&typeof d.close==='number') S.xag=d; }).catch(function(){});
 }
 function onTV(d){
   S.tv=d; S.tvAt=Date.now(); S.tvPrice=d.close; S.tvErr=null;
@@ -899,7 +888,6 @@ function onTV(d){
   pushLiveBar();
   recompute(); renderAll();
 }
-/* keep the live candle aligned with the TradingView spot price */
 function pushLiveBar(){
   var now=S.tvAt||Date.now(), px=S.tvPrice;
   if(!isFinite(px)||px<=0) return;
@@ -917,7 +905,7 @@ function pushLiveBar(){
   });
 }
 
-/* ---------- candle sources (real gold market: XAUT / PAXG) ---------- */
+/* ---------- candle sources (Worker /candles + direct fallback) ---------- */
 function parseOKX(j){
   if(!j||j.code!=='0'||!j.data||j.data.length<10) throw new Error((j&&j.msg)||'okx empty');
   return j.data.map(function(r){return {t:+r[0],o:+r[1],h:+r[2],l:+r[3],c:+r[4],v:+r[5],closed:r[8]==='1'};})
@@ -936,17 +924,23 @@ function parseCB(j){
 }
 var SOURCES=[
   {id:'OKX',label:'OKX · XAUT/USDT',cmpLabel:'OKX · PAXG/USDT',parse:parseOKX,
-   gold:function(k){return 'https://www.okx.com/api/v5/market/candles?instId=XAUT-USDT&bar='+BARS[k].okx+'&limit=300';},
-   cmp:function(k){return 'https://www.okx.com/api/v5/market/candles?instId=PAXG-USDT&bar='+BARS[k].okx+'&limit=300';}},
+   gold:function(k){return WORKER_BASE+'/candles?src=okx&inst=XAUT-USDT&bar='+BARS[k].okx;},
+   goldFallback:function(k){return 'https://www.okx.com/api/v5/market/candles?instId=XAUT-USDT&bar='+BARS[k].okx+'&limit=300';},
+   cmp:function(k){return WORKER_BASE+'/candles?src=okx&inst=PAXG-USDT&bar='+BARS[k].okx;},
+   cmpFallback:function(k){return 'https://www.okx.com/api/v5/market/candles?instId=PAXG-USDT&bar='+BARS[k].okx+'&limit=300';}},
   {id:'Gate',label:'Gate · XAUT/USDT',cmpLabel:'Gate · PAXG/USDT',parse:parseGate,
-   gold:function(k){return 'https://api.gateio.ws/api/v4/spot/candlesticks?currency_pair=XAUT_USDT&interval='+BARS[k].gate+'&limit=300';},
-   cmp:function(k){return 'https://api.gateio.ws/api/v4/spot/candlesticks?currency_pair=PAXG_USDT&interval='+BARS[k].gate+'&limit=300';}},
+   gold:function(k){return WORKER_BASE+'/candles?src=gate&inst=XAUT-USDT&bar='+BARS[k].gate;},
+   goldFallback:function(k){return 'https://api.gateio.ws/api/v4/spot/candlesticks?currency_pair=XAUT_USDT&interval='+BARS[k].gate+'&limit=300';},
+   cmp:function(k){return WORKER_BASE+'/candles?src=gate&inst=PAXG-USDT&bar='+BARS[k].gate;},
+   cmpFallback:function(k){return 'https://api.gateio.ws/api/v4/spot/candlesticks?currency_pair=PAXG_USDT&interval='+BARS[k].gate+'&limit=300';}},
   {id:'Coinbase',label:'Coinbase · PAXG/USD',cmpLabel:'',parse:parseCB,
-   gold:function(k){return 'https://api.exchange.coinbase.com/products/PAXG-USD/candles?granularity='+BARS[k].cb;},cmp:null}
+   gold:function(k){return WORKER_BASE+'/candles?src=coinbase&granularity='+BARS[k].cb;},
+   goldFallback:function(k){return 'https://api.exchange.coinbase.com/products/PAXG-USD/candles?granularity='+BARS[k].cb;},
+   cmp:null,cmpFallback:null}
 ];
 function loadSeries(src){
-  var jobs=KEYS.map(function(k){ return getJSON(src.gold(k),9000).then(src.parse); });
-  var cmpJobs=src.cmp?KEYS.map(function(k){ return getJSON(src.cmp(k),9000).then(src.parse).catch(function(){ return null; }); })
+  var jobs=KEYS.map(function(k){ return getJSON(src.gold(k),9000,src.goldFallback?src.goldFallback(k):null).then(src.parse); });
+  var cmpJobs=src.cmp?KEYS.map(function(k){ return getJSON(src.cmp(k),9000,src.cmpFallback?src.cmpFallback(k):null).then(src.parse).catch(function(){ return null; }); })
                       :KEYS.map(function(){ return Promise.resolve(null); });
   return Promise.all([Promise.allSettled(jobs),Promise.allSettled(cmpJobs)]).then(function(r){
     var g=r[0], c=r[1], out={}, outC={};
@@ -959,7 +953,6 @@ function loadSeries(src){
   });
 }
 function connectSources(){
-  /* prefer a source that also has the comparison market (OKX / Gate); Coinbase is the last resort */
   var prim=SOURCES.filter(function(s){return s.id!=='Coinbase';}).map(function(src){ return loadSeries(src).then(function(data){ return {src:src,data:data}; }); });
   var primary=Promise.any(prim);
   primary.catch(function(){});
@@ -972,10 +965,7 @@ function connectSources(){
 }
 function scaleTo(arr,f){ return arr.map(function(k){return {t:k.t,o:k.o*f,h:k.h*f,l:k.l*f,c:k.c*f,v:k.v};}); }
 function installCandles(src,data){
-  var px=S.tvPrice;
-  if(!px){ // no TradingView price yet: use the raw last close
-    px=data.gold.M5[data.gold.M5.length-1].c;
-  }
+  var px=S.tvPrice || data.gold.M5[data.gold.M5.length-1].c;
   S.candleSrc=src.label; S.candleCmp=src.cmpLabel||''; S.candleAt=Date.now(); S.candleState='ok';
   KEYS.forEach(function(k){
     if(!data.gold[k]) return;
@@ -983,7 +973,6 @@ function installCandles(src,data){
     S.hist[k]=scaleTo(g,factor);
     S.cmp[k]=data.cmp[k]?data.cmp[k]:[];
   });
-  /* mirror the newest part of the K-line into the comparison only when shapes match by count */
   pushLiveBar();
   recompute(); renderAll(); renderSettings();
   if(S.view==='code') renderCode();
@@ -1013,8 +1002,7 @@ function recompute(){
   S.htf=h1Trend();
   var common={tf:S.tf,macro:cfg.macroLabel,enabled:S.armed,threshold:S.threshold,smart:S.smart,htfTrend:S.htf,sessionOk:sessionOkNow()};
   if(c.length<45||!S.tvPrice){
-    S.live=xdAnalyze({c5:c.length>=45?c:[],d5:[],cMacro:m,newsBlocked:false,tf:common.tf,macro:common.macro,enabled:common.enabled,threshold:common.threshold,smart:common.smart,htfTrend:common.htfTrend,sessionOk:common.sessionOk});
-    if(c.length<45) S.live={ready:false,side:'NO_TRADE',reason:'no_candles',dir:0,passed:0,enabledCount:0,bull:0,bear:0,score:0,price:S.tvPrice||null,entry:null,sl:null,tp1:null,tp2:null,tp3:null,risk:null,rr:null,invalidation:null,macroBias:'FLAT',items:null,stopMode:null,atr:null,filt:null};
+    S.live={ready:false,side:'NO_TRADE',reason:c.length<45?'no_candles':'warming_up',dir:0,passed:0,enabledCount:0,bull:0,bear:0,score:0,price:S.tvPrice||null,entry:null,sl:null,tp1:null,tp2:null,tp3:null,risk:null,rr:null,invalidation:null,macroBias:'FLAT',items:null,stopMode:null,atr:null,filt:null};
     return;
   }
   S.live=xdAnalyze({c5:c,d5:alignCmp(c,S.cmp[cfg.key]),cMacro:m,newsBlocked:S.newsGate&&S.news.blocked,
@@ -1153,7 +1141,7 @@ function activeView(){
         v.tp3=xr(e+side*R*3,2);
         v.rr='1:'+Math.abs((v.tp2-e)/R).toFixed(1);
         v.invalidation=S.tf+' close '+(side>0?'below':'above')+' '+fmt(sl,2);
-      } else if(lv.side===v.signal&&lv.entry){ /* engine levels stand */ }
+      } else if(lv.side===v.signal&&lv.entry){ }
       else { v.entry=v.sl=v.tp1=v.tp2=v.tp3=null; v.rr=null; v.invalidation=null; }
     }
   }
@@ -1176,23 +1164,23 @@ function tvContextLine(){
 }
 function engineNarrative(lv){
   if(!lv||!lv.ready){
-    return '<p>'+(lv&&lv.reason==='no_candles'?'Gold candles are not loaded yet — the engine computes the 7 ICT checks on real XAUT/PAXG candles. Retrying…':'Waiting for TradingView data…')+'</p>';
+    return '<p>'+(lv&&lv.reason==='no_candles'?'Gold candles are not loaded yet — retrying…':'Waiting for TradingView data…')+'</p>';
   }
   var p=[], i, k, it;
   if(lv.enabledCount===0){ p.push('Checks are off — tap Preset 7P to arm all seven ICT checks.'); }
   else if(lv.side!=='NO_TRADE'){
     p.push('<b class="'+(lv.dir>0?'up':'down')+'">'+lv.side+'</b> — '+lv.passed+' of '+lv.enabledCount+' ICT checks aligned '+(lv.dir>0?'bullish':'bearish')+' · AI Confluence '+lv.score+'% ('+lv.grade+').');
   } else if(lv.reason==='htf_filter'){
-    p.push('<b style="color:#ffd27a">NO_TRADE</b> — '+lv.passed+' of '+lv.enabledCount+' checks agree '+(lv.dir>0?'bullish':'bearish')+', but the <b>H1 trend filter</b> blocks it: H1 price is '+(S.htf>0?'above':'below')+' its EMA50, so only '+(S.htf>0?'BUY':'SELL')+' setups are allowed.');
+    p.push('<b style="color:#ffd27a">NO_TRADE</b> — '+lv.passed+' of '+lv.enabledCount+' checks agree '+(lv.dir>0?'bullish':'bearish')+', but the <b>H1 trend filter</b> blocks it.');
   } else if(lv.reason==='session_filter'){
-    p.push('<b style="color:#ffd27a">NO_TRADE</b> — '+lv.passed+' of '+lv.enabledCount+' checks agree '+(lv.dir>0?'bullish':'bearish')+', but the <b>session filter</b> only trades London / New York hours (14:00–23:00 GMT+7).');
+    p.push('<b style="color:#ffd27a">NO_TRADE</b> — '+lv.passed+' of '+lv.enabledCount+' checks agree '+(lv.dir>0?'bullish':'bearish')+', outside London / New York hours.');
   } else if(lv.reason==='news_block'){
-    p.push('<b style="color:#ffd27a">NO_TRADE</b> — the news gate is closed around '+(S.news.blockedName||'a high-impact release')+'. '+lv.passed+' of '+lv.enabledCount+' checks aligned.');
+    p.push('<b style="color:#ffd27a">NO_TRADE</b> — news gate closed around '+(S.news.blockedName||'high-impact release')+'.');
   } else if(lv.dir===0){
-    p.push('<b style="color:#ffd27a">NO_TRADE</b> — the checks disagree ('+lv.bull+' bullish vs '+lv.bear+' bearish). Wait for a majority.');
+    p.push('<b style="color:#ffd27a">NO_TRADE</b> — checks disagree ('+lv.bull+' bullish vs '+lv.bear+' bearish).');
   } else {
     var miss=XD_ORDER.filter(function(k2){ var it2=lv.items[k2]; if(S.smart.skipMsnr&&k2==='MSNR') return false; return S.armed[k2]&&!(it2.on&&it2.dir===lv.dir); });
-    p.push('<b style="color:#ffd27a">NO_TRADE</b> — '+lv.passed+' of '+lv.enabledCount+' ICT checks aligned '+(lv.dir>0?'bullish':'bearish')+', '+S.threshold+' needed. Still missing: '+miss.join(', ')+'.');
+    p.push('<b style="color:#ffd27a">NO_TRADE</b> — '+lv.passed+' of '+lv.enabledCount+' ICT checks aligned, '+S.threshold+' needed. Missing: '+miss.join(', ')+'.');
   }
   if(lv.enabledCount>0){
     var lines=[];
@@ -1202,15 +1190,6 @@ function engineNarrative(lv){
     }
     p.push(lines.join('<br>'));
   }
-  if(smartAny()&&lv.enabledCount>0){
-    var sm=[];
-    if(S.smart.htf) sm.push('H1 trend '+(S.htf>0?'↑ (price above EMA50)':S.htf<0?'↓ (price below EMA50)':'flat'));
-    if(S.smart.skipMsnr) sm.push('MSNR not voted (6-check)');
-    if(S.smart.atrStop) sm.push('SL 1.5×ATR'+(lv.atr?' = '+xd2(lv.atr*1.5)+' $':''));
-    if(S.smart.session) sm.push('London/NY session '+(sessionOkNow()?'open':'closed'));
-    p.push('Smart filter · '+sm.join(' · '));
-  }
-  if(lv.side!=='NO_TRADE'&&lv.risk) p.push('Management: at TP1 close 50% and move SL to entry, then hold to TP2 / TP3.');
   var tv=tvContextLine(); if(tv) p.push(tv);
   return p.map(function(t){return '<p>'+t+'</p>'}).join('');
 }
@@ -1273,7 +1252,7 @@ function renderTicker(){
 function renderFeed(){
   var badge=$('#feedBadge'), top=$('#topState');
   var age=S.tvAt?Date.now()-S.tvAt:1e9;
-  if(S.tv&&age<30000){ badge.textContent='TRADINGVIEW · LIVE'; badge.className='live'; top.textContent='TRADINGVIEW LIVE · ICT ENGINE READY'; }
+  if(S.tv&&age<30000){ badge.textContent='TRADINGVIEW · LIVE'; badge.className='live'; top.textContent='TRADINGVIEW LIVE · WORKER CONNECTED'; }
   else if(S.tv){ badge.textContent='RECONNECTING'; badge.className='warn'; top.textContent='RECONNECTING TO TRADINGVIEW'; }
   else if(S.tvErr){ badge.textContent='TV DATA BLOCKED'; badge.className='warn'; top.textContent='TRADINGVIEW DATA UNREACHABLE'; }
   else { badge.textContent='CONNECTING'; badge.className='wait'; top.textContent='CONNECTING TO TRADINGVIEW'; }
@@ -1282,10 +1261,10 @@ function renderFeed(){
   var info=$('#feedInfo');
   if(info){
     var txt;
-    if(S.tv&&S.candleState==='ok') txt='Price & indicator context: TradingView scanner '+TV_SYMBOL+' (updated '+hms(S.tvAt)+' GMT+7) · candles for the 7 ICT checks: '+S.candleSrc+(S.candleCmp?' + '+S.candleCmp:'')+' aligned to the TradingView spot ('+hms(S.candleAt)+')';
-    else if(S.tv) txt='TradingView connected · loading the gold candles for the 7 ICT checks…';
-    else if(S.tvErr) txt='TradingView scanner unreachable ('+S.tvErr+'). Retrying — the chart widget loads independently.';
-    else txt='Connecting to TradingView…';
+    if(S.tv&&S.candleState==='ok') txt='Worker: '+WORKER_BASE+' · TV '+TV_SYMBOL+' ('+hms(S.tvAt)+') · Candles: '+S.candleSrc+(S.candleCmp?' + '+S.candleCmp:'');
+    else if(S.tv) txt='Worker connected · loading gold candles…';
+    else if(S.tvErr) txt='TV unreachable ('+S.tvErr+') · retrying';
+    else txt='Connecting via Worker…';
     if(info.textContent!==txt) info.textContent=txt;
   }
   var ci=$('#candlePill');
@@ -1318,101 +1297,31 @@ function renderLLM(){
   $('#llmRowModel').hidden=(p==='off'); $('#llmRowKey').hidden=(p==='off'); $('#llmRowBase').hidden=(p!=='custom'); $('#llmRowTest').hidden=(p==='off');
   if(document.activeElement!==$('#llmModel')) { $('#llmModel').value=S.llm.model; $('#llmModel').placeholder=DEFAULT_MODEL[p]||'model id'; }
   if(document.activeElement!==$('#llmKey')) $('#llmKey').value=S.llm.key||'';
-  $('#llmKey').placeholder=(p==='gemini')?'paste your Gemini key (AIza… or AQ.…)':'sk-…';
+  $('#llmKey').placeholder=(p==='gemini')?'optional if Worker secret is set (AIza…)':'sk-…';
   if(document.activeElement!==$('#llmBase')) $('#llmBase').value=S.llm.base;
   var pill=$('#analystPill'), info=$('#analystInfo');
   if(p==='off'){ pill.textContent='ENGINE'; pill.className='pill'; info.textContent='Built-in ICT formula engine'; }
-  else { pill.textContent='AI · '+p.toUpperCase(); pill.className='pill ok'; info.textContent=llmLabel()+' · '+(keyNow()?keyDiag():'no key yet — paste it in Settings'); }
+  else { pill.textContent='AI · '+p.toUpperCase(); pill.className='pill ok'; info.textContent=llmLabel()+' · Worker proxy'; }
   renderFeed();
 }
-function updateAnalystInfo(){
-  if(!llmOn()) return;
-  var pill=$('#analystPill'), info=$('#analystInfo');
-  pill.textContent='AI · '+S.llm.provider.toUpperCase(); pill.className='pill ok';
-  info.textContent=llmLabel()+' · '+(keyNow()?keyDiag():'no key yet — paste it in Settings');
-}
+function updateAnalystInfo(){ renderLLM(); }
 function renderAll(){
   renderDial(); renderSignal(); renderTicker(); renderOhlc(); renderNews();
   if(S.view==='code') renderCode();
 }
 
-/* ---------- LLM analyst ---------- */
-function geminiModelId(){ return String(llmModelName()||'').replace(/^models\//i,'').replace(/^google\//i,'').trim(); }
-function geminiURL(){ return GEMINI_HOST+encodeURIComponent(geminiModelId())+':generateContent?key='+encodeURIComponent(keyNow()); }
-function geminiBody(sys,user,maxTok,asJson,thinkOff){
-  var g={temperature:0.2,maxOutputTokens:maxTok||1200};
-  if(asJson) g.responseMimeType='application/json';
-  if(thinkOff) g.thinkingConfig={thinkingBudget:0};
-  var b={contents:[{role:'user',parts:[{text:user}]}],generationConfig:g};
-  if(sys) b.systemInstruction={parts:[{text:sys}]};
-  return b;
-}
-function geminiErr(t){
-  var j=null; try{j=JSON.parse(t)}catch(e){}
-  return (j&&j.error&&(j.error.message||j.error.status))||String(t||'').replace(/\s+/g,' ').slice(0,160);
-}
-function geminiText(t){
-  var j=null; try{j=JSON.parse(t)}catch(e){ throw new Error('Google Gemini sent no JSON ('+String(t||'').replace(/\s+/g,' ').slice(0,80)+')'); }
-  if(j&&j.error) throw new Error(llmErrText(j.error.code||400,j.error.message||j.error.status||'error'));
-  var c=j&&j.candidates&&j.candidates[0], parts=(c&&c.content&&c.content.parts)||[], out='', i;
-  for(i=0;i<parts.length;i++){ if(parts[i]&&parts[i].text&&!parts[i].thought) out+=parts[i].text; }
-  if(!out&&c&&c.finishReason) throw new Error('Google Gemini returned no text (finishReason '+c.finishReason+').');
-  if(!out) throw new Error('empty reply');
-  return out;
-}
-function llmEndpoint(){
-  var p=S.llm.provider;
-  return p==='gemini'?geminiURL():p==='openai'?'https://api.openai.com/v1/chat/completions':p==='openrouter'?'https://openrouter.ai/api/v1/chat/completions':(S.llm.base||'');
-}
+/* ---------- LLM analyst via Worker /ai ---------- */
 function llmModelName(){ return S.llm.model||DEFAULT_MODEL[S.llm.provider]||''; }
 function cleanKey(v){
-  return String(v==null?'':v)
-    .replace(/[\u200B-\u200D\u2060\uFEFF]/g,'')
-    .replace(/^[\s'"\u201C\u201D\u2018\u2019]+|[\s'"\u201C\u201D\u2018\u2019]+$/g,'')
-    .replace(/^Bearer\s+/i,'')
-    .replace(/\s+/g,'');
+  return String(v==null?'':v).replace(/[\u200B-\u200D\u2060\uFEFF]/g,'').replace(/^Bearer\s+/i,'').replace(/\s+/g,'');
 }
 function keyNow(){
   var el=$('#llmKey');
   if(el&&el.value){ var c=cleanKey(el.value); if(c!==(S.llm.key||'')){ S.llm.key=c; STORE.set('xaudesk.llm.key',S.llm.key); } }
   return cleanKey(S.llm.key);
 }
-function keyDiag(){
-  var k=keyNow();
-  if(!k) return 'no key saved yet';
-  return 'key '+k.slice(0,9)+'… · '+k.length+' chars';
-}
-function keyProblem(){
-  var k=keyNow(), p=S.llm.provider;
-  if(!k) return p==='gemini'?'API key is missing — paste your Google Gemini key from aistudio.google.com/apikey into Settings → API key.':'API key is missing — paste it from the provider dashboard.';
-  if(/[^\x21-\x7E]/.test(k)) return 'the key contains characters outside A–Z / 0–9 (often a phone keyboard, a password autofill or hidden symbols). Clear the field and paste the key again.';
-  if(p==='gemini'){ if(/^sk-/.test(k)) return 'this looks like an OpenAI / OpenRouter key (sk-…), not a Google Gemini key. Google AI Studio keys start with AIza… (or AQ.…).'; return null; }
-  if(p==='openrouter'&&!/^sk-or-/.test(k)) return (/^sk-/.test(k)?'this looks like an OpenAI key (sk-…), not an OpenRouter key. ':'')+'OpenRouter keys start with sk-or-v1- — with anything else OpenRouter answers \u201CMissing Authentication header\u201D.';
-  if(p==='openai'&&!/^sk-/.test(k)) return 'OpenAI keys start with sk-.';
-  return null;
-}
-function llmErrText(status,mm){
-  var m=String(mm||'').replace(/\s+/g,' ').slice(0,160);
-  if(status===401){
-    if(/missing authentication header/i.test(m)) return 'HTTP 401 · the provider did not accept the key format (OpenRouter expects \u201CBearer sk-or-v1-…\u201D). Clear the API key field and paste the full key from openrouter.ai/keys.';
-    if(/user not found|invalid api key|no auth credentials|incorrect api key|no cookie auth/i.test(m)) return 'HTTP 401 · the provider rejected this key ('+m+'). Copy the key again from the provider dashboard.';
-  }
-  if(status===400&&/api key not valid|api_key_invalid|api key expired/i.test(m)) return 'HTTP 400 · Google rejected this Gemini API key ('+m+'). Paste a valid key from aistudio.google.com/apikey.';
-  if(status===402) return 'HTTP 402 · the provider account has no credit for this model ('+m+').';
-  if(status===404) return 'HTTP 404 · model id not found for this provider ('+m+').';
-  if(status===429) return 'HTTP 429 · the Gemini API rate limit or quota was reached ('+m+'). Wait a few seconds and scan again.';
-  if(status===503) return 'HTTP 503 · the Gemini model is busy right now ('+m+'). Scan again in a moment.';
-  return 'HTTP '+status+(m?' · '+m:'');
-}
-function llmHeaders(){
-  if(S.llm.provider==='gemini') return {'Content-Type':'application/json'};
-  var h={'Content-Type':'application/json','Authorization':'Bearer '+keyNow()};
-  if(S.llm.provider==='openrouter'){ h['HTTP-Referer']=location.href.split('#')[0]; h['X-Title']='XAU-DESK'; }
-  return h;
-}
 function tvPack(){
-  var o={},st=TV_STACKS[S.tf]||TV_STACKS.M5,i;
-  var see={};
+  var o={},st=TV_STACKS[S.tf]||TV_STACKS.M5,i,see={};
   for(i=0;i<TV_TFS.length;i++) see[TV_TFS[i]]=true;
   for(i=0;i<st.length;i++) see[st[i][0]]=true;
   Object.keys(see).forEach(function(tf){
@@ -1427,8 +1336,8 @@ function llmPayload(lv){
   var checks={};
   XD_ORDER.forEach(function(k){ var it=lv.items[k]; checks[k]={armed:!!S.armed[k],on:!!it.on,lean:it.on?(it.dir>0?'bullish':'bearish'):'none',note:it.note}; });
   return {symbol:'XAUUSD (chart: TradingView '+TV_SYMBOL+')', timeUtc:new Date().toISOString(), entryTimeframe:S.tf, macroTimeframe:cfg.macroLabel,
-    price:lv.price, macroBias:lv.macroBias, recentBars:bars,
-    checks:checks, engine:{signal:lv.side,confluencePct:lv.score,aligned:lv.passed,of:lv.enabledCount,threshold:S.threshold,bull:lv.bull,bear:lv.bear,
+    price:lv.price, macroBias:lv.macroBias, recentBars:bars, checks:checks,
+    engine:{signal:lv.side,confluencePct:lv.score,aligned:lv.passed,of:lv.enabledCount,threshold:S.threshold,bull:lv.bull,bear:lv.bear,
       levels:lv.entry?{entry:lv.entry,stopLoss:lv.sl,tp1:lv.tp1,tp2:lv.tp2,tp3:lv.tp3,rr:lv.rr}:null},
     tradingViewContext:tvPack()};
 }
@@ -1440,80 +1349,67 @@ function parseLLM(text){
   var num=function(v){ if(v==null||v==='') return null; var n=+v; return isFinite(n)?n:null; };
   return {signal:sig,confidence:num(o.confidence),reasoning:String(o.reasoning||'').slice(0,800),entry:num(o.entry),sl:num(o.stopLoss!=null?o.stopLoss:o.sl),tp1:num(o.tp1),tp2:num(o.tp2)};
 }
-function callLLMGemini(lv){
-  var model=geminiModelId(), bad=keyProblem();
-  if(bad) return Promise.reject(new Error(bad));
-  if(!model) return Promise.reject(new Error('model id is missing (Settings)'));
-  var user='7-point ICT data:\n'+JSON.stringify(llmPayload(lv));
-  function post(thinkOff){
-    return fetch(geminiURL(),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(geminiBody(SYSPROMPT,user,1400,true,thinkOff))})
-      .then(function(r){ return r.text().then(function(t){ return {ok:r.ok,status:r.status,text:t}; }); });
+function extractWorkerText(j,provider){
+  if(j&&j.error) throw new Error(j.error.message||j.error);
+  if(provider==='gemini'){
+    var c=j&&j.candidates&&j.candidates[0], parts=(c&&c.content&&c.content.parts)||[], out='', i;
+    for(i=0;i<parts.length;i++){ if(parts[i]&&parts[i].text&&!parts[i].thought) out+=parts[i].text; }
+    if(!out) throw new Error('empty Gemini reply');
+    return out;
   }
-  return post(true).then(function(res){
-    if(res.ok) return parseLLM(geminiText(res.text));
-    if(res.status===400&&/think/i.test(res.text)) return post(false).then(function(r2){
-      if(r2.ok) return parseLLM(geminiText(r2.text));
-      throw new Error(llmErrText(r2.status,geminiErr(r2.text)));
-    });
-    throw new Error(llmErrText(res.status,geminiErr(res.text)));
-  });
+  var content=j&&j.choices&&j.choices[0]&&j.choices[0].message&&j.choices[0].message.content;
+  if(!content) throw new Error('empty reply');
+  return content;
 }
 function callLLM(lv){
-  if(S.llm.provider==='gemini') return callLLMGemini(lv);
-  var url=llmEndpoint(), model=llmModelName(), bad=keyProblem();
-  if(bad) return Promise.reject(new Error(bad));
-  if(!url) return Promise.reject(new Error('endpoint URL is missing (Settings)'));
-  if(!model) return Promise.reject(new Error('model id is missing (Settings)'));
-  var body={model:model,temperature:0.2,max_tokens:600,messages:[{role:'system',content:SYSPROMPT},{role:'user',content:'7-point ICT data:\n'+JSON.stringify(llmPayload(lv))}]};
-  return fetch(url,{method:'POST',headers:llmHeaders(),body:JSON.stringify(body)}).then(function(r){
+  var model=llmModelName(), user='7-point ICT data:\n'+JSON.stringify(llmPayload(lv));
+  return fetch(WORKER_BASE+'/ai',{
+    method:'POST',
+    headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({
+      provider:S.llm.provider,
+      model:model,
+      apiKey:keyNow()||undefined,
+      baseUrl:S.llm.base||undefined,
+      system:SYSPROMPT,
+      user:user,
+      jsonMode:S.llm.provider==='gemini',
+      maxTokens:1400
+    })
+  }).then(function(r){
     return r.text().then(function(t){
       var j=null; try{j=JSON.parse(t)}catch(e){}
-      if(!r.ok){ var mm=j&&j.error&&(j.error.message||j.error); throw new Error(llmErrText(r.status,mm)); }
-      var content=j&&j.choices&&j.choices[0]&&j.choices[0].message&&j.choices[0].message.content;
-      if(!content) throw new Error('empty reply');
-      return parseLLM(content);
+      if(!r.ok) throw new Error((j&&j.error&&(j.error.message||j.error))||('HTTP '+r.status));
+      return parseLLM(extractWorkerText(j,S.llm.provider));
     });
   });
 }
 function testAI(){
-  var url=llmEndpoint(), model=llmModelName(), info=$('#llmTestInfo');
-  if(S.llm.provider==='gemini'){
-    var gbad=keyProblem();
-    if(gbad){ info.textContent='Cannot test yet — '+gbad; toast('AI key problem: '+gbad); flash($('#llmRowKey')); return; }
-    if(!geminiModelId()){ info.textContent='Add the model id first (e.g. gemini-3.5-flash for Google Gemini).'; toast('AI analyst needs a model id'); flash($('#llmRowModel')); return; }
-    info.textContent='Testing the connection… (Google Gemini · '+geminiModelId()+' · '+keyDiag()+')';
-    fetch(geminiURL(),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(geminiBody('','Reply with the single word: ok',32,false,true))})
-      .then(function(r){ return r.text().then(function(t){
-        if(!r.ok) throw new Error(llmErrText(r.status,geminiErr(t)));
-        var txt=String(geminiText(t)).replace(/\s+/g,' ').trim().slice(0,24);
-        info.textContent='Connection works — '+geminiModelId()+' answered (“'+txt+'”) · '+keyDiag()+'. A scan now sends it the 7 ICT checks.';
-        toast('AI analyst connection OK'); });})
-      .catch(function(e){ info.textContent='Failed: '+e.message; toast('AI connection failed: '+e.message); });
-    return;
-  }
-  if(!url){ info.textContent='Add the endpoint URL first (Custom provider).'; toast('AI analyst needs an endpoint URL'); flash($('#llmRowBase')); return; }
-  var bad=keyProblem();
-  if(bad){ info.textContent='Cannot test yet — '+bad; toast('AI key problem: '+bad); flash($('#llmRowKey')); return; }
-  if(!model){ info.textContent='Add the model id first (e.g. google/gemini-3.5-flash for OpenRouter).'; toast('AI analyst needs a model id'); flash($('#llmRowModel')); return; }
-  info.textContent='Testing the connection… ('+keyDiag()+' · '+model+')';
-  fetch(url,{method:'POST',headers:llmHeaders(),body:JSON.stringify({model:model,max_tokens:8,messages:[{role:'user',content:'Reply with the single word: ok'}]})})
-    .then(function(r){ return r.text().then(function(t){
-      if(!r.ok){ var j=null; try{j=JSON.parse(t)}catch(e){}; var mm=j&&j.error&&(j.error.message||j.error); throw new Error(llmErrText(r.status,mm)); }
-      info.textContent='Connection works — the model answered ('+keyDiag()+' · '+model+'). A scan now sends it the 7 ICT checks.';
+  var info=$('#llmTestInfo'), model=llmModelName();
+  info.textContent='Testing Worker /ai ('+S.llm.provider+' · '+model+')…';
+  fetch(WORKER_BASE+'/ai',{
+    method:'POST',
+    headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({provider:S.llm.provider,model:model,apiKey:keyNow()||undefined,baseUrl:S.llm.base||undefined,user:'Reply with the single word: ok',maxTokens:32})
+  }).then(function(r){
+    return r.text().then(function(t){
+      var j=null; try{j=JSON.parse(t)}catch(e){}
+      if(!r.ok) throw new Error((j&&j.error&&(j.error.message||j.error))||('HTTP '+r.status));
+      var txt=String(extractWorkerText(j,S.llm.provider)).trim().slice(0,24);
+      info.textContent='Worker OK — answered “'+txt+'”.';
       toast('AI analyst connection OK');
-    });})
-    .catch(function(e){ info.textContent='Failed: '+e.message; toast('AI connection failed: '+e.message); });
+    });
+  }).catch(function(e){ info.textContent='Failed: '+e.message; toast('AI connection failed: '+e.message); });
 }
 
 /* ---------- scan ---------- */
 function runScan(auto){
   if(S.scanning) return;
   if(armedCount()===0){ if(!auto){ toast('Arm checks first — tap Preset 7P'); flash($('#btnPreset')); } return; }
-  if(!S.live||!S.live.ready){ if(!auto) toast(S.candleState==='ok'?'TradingView price is still connecting':'Gold candles for the 7 checks are still loading — retrying'); fetchTV().catch(function(){}); return; }
+  if(!S.live||!S.live.ready){ if(!auto) toast('Loading candles/price — retrying'); fetchTV().catch(function(){}); return; }
   S.scanning=true; S.scanStep=-1; S.llmResult=null; S.llmNote=null; S.llmBusy=false;
   var btn=$('#btnScan'); btn.classList.add('scanning'); btn.querySelector('span').textContent='Scanning';
-  var step=0;
-  renderAll();
+  var step=0; renderAll();
   var iv=setInterval(function(){
     S.scanStep=step; step++;
     if(step>7){ clearInterval(iv); finish(); }
@@ -1524,12 +1420,11 @@ function runScan(auto){
     fetchTV().catch(function(){}).then(function(){
       if(S.candleState!=='ok') refreshCandles().catch(function(){});
       recompute();
-      var lv=S.live, kp=llmOn()?keyProblem():null;
-      if(kp) S.llmNote='AI analyst not called · '+kp;
-      if(llmOn()&&!kp&&llmModelName()){
+      var lv=S.live;
+      if(llmOn()&&llmModelName()){
         S.llmBusy=true; renderSignal();
         callLLM(lv).then(function(res){ S.llmBusy=false; S.llmResult=res; S.llmNote=null; afterScan(auto,btn,lv); },
-          function(err){ S.llmBusy=false; S.llmNote='AI analyst failed: '+err.message+' — showing the engine verdict.'; afterScan(auto,btn,lv); });
+          function(err){ S.llmBusy=false; S.llmNote='AI analyst failed: '+err.message+' — showing engine verdict.'; afterScan(auto,btn,lv); });
       } else afterScan(auto,btn,lv);
     });
   }
@@ -1541,32 +1436,43 @@ function afterScan(auto,btn,lv){
     var last=S.log[0];
     if(!(last&&last.side===v.signal&&last.tf===S.tf&&(Date.now()-last.ts)<120000)) pushLog(v,'scan');
     if(S.sound) beep(v.signal==='BUY'?880:620);
-    toast((auto?'Auto Watch: ':'Scan: ')+v.signal+' · '+v.aligned+'/'+v.en+' ICT checks · '+v.conf+'%'+(v.llm?' · '+v.by:''));
+    toast((auto?'Auto Watch: ':'Scan: ')+v.signal+' · '+v.aligned+'/'+v.en+' · '+v.conf+'%');
   } else if(!auto){
-    toast('Scan: NO_TRADE · '+v.aligned+'/'+v.en+' checks, '+S.threshold+' needed'+(lv.reason==='news_block'?' · news gate closed':''));
+    toast('Scan: NO_TRADE · '+v.aligned+'/'+v.en+' checks, '+S.threshold+' needed');
   }
   renderAll(); renderSignals();
   if(S.view==='code') renderCode();
 }
 
-/* ---------- journal ---------- */
+/* ---------- journal + optional KV sync ---------- */
+function syncJournalToWorker(){
+  fetch(WORKER_BASE+'/signals',{
+    method:'POST',
+    headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({signals:S.log})
+  }).catch(function(){});
+}
+function loadJournalFromWorker(){
+  fetch(WORKER_BASE+'/signals').then(function(r){ return r.ok?r.json():null; }).then(function(j){
+    if(j&&Array.isArray(j.signals)&&j.signals.length&&!S.log.length){
+      S.log=j.signals.slice(0,80); STORE.set('xaudesk.log',S.log); renderSignals();
+    }
+  }).catch(function(){});
+}
 function pushLog(v,src){
   var rec={id:'sig-'+Date.now().toString(36),ts:Date.now(),time:hm(Date.now()),date:iso7(Date.now()).slice(0,10),tf:S.tf,side:v.signal,
     conf:v.conf,aligned:v.aligned,en:v.en,entry:v.entry,sl:v.sl,tp1:v.tp1,tp2:v.tp2,tp3:v.tp3,rr:v.rr,src:src,by:v.by};
   S.log.unshift(rec);
   if(S.log.length>80) S.log.length=80;
   STORE.set('xaudesk.log',S.log);
+  syncJournalToWorker();
   renderSignals();
 }
-function signalText(v,lv){
+function signalText(v){
   var t=hm(Date.now());
   if(!v) return 'XAUUSD '+S.tf+' · warming up';
-  if(v.signal==='NO_TRADE') return 'XAUUSD '+S.tf+' · NO_TRADE · '+(v.aligned||0)+'/'+(v.en||7)+' ICT checks aligned (needs '+S.threshold+') · '+t+' GMT+7';
-  return 'XAUUSD '+S.tf+' · '+v.signal+' '+t+' GMT+7\n'+
-    'ICT checks '+v.aligned+'/'+v.en+' ('+(v.conf)+'%) · R:R '+v.rr+(v.llm?' · AI: '+v.by:'')+'\n'+
-    'Entry '+fmt(v.entry,2)+' | SL '+fmt(v.sl,2)+' ('+(v.stopMode||'swing')+') | TP1 '+fmt(v.tp1,2)+' | TP2 '+fmt(v.tp2,2)+' | TP3 '+fmt(v.tp3,2)+'\n'+
-    'Management: close 50% at TP1, move SL to entry, hold to TP2 / TP3\n'+
-    'Invalidation: '+(v.invalidation||'–');
+  if(v.signal==='NO_TRADE') return 'XAUUSD '+S.tf+' · NO_TRADE · '+(v.aligned||0)+'/'+(v.en||7)+' · '+t+' GMT+7';
+  return 'XAUUSD '+S.tf+' · '+v.signal+' '+t+' GMT+7\nEntry '+fmt(v.entry,2)+' | SL '+fmt(v.sl,2)+' | TP1 '+fmt(v.tp1,2)+' | TP2 '+fmt(v.tp2,2)+' | TP3 '+fmt(v.tp3,2);
 }
 function renderSignals(){
   var wrap=$('#sigList');
@@ -1575,35 +1481,25 @@ function renderSignals(){
   S.log.forEach(function(r){ if(r.side==='BUY')buys++; else sells++; });
   $('#stTotal').textContent=String(S.log.length); $('#stBuy').textContent=String(buys); $('#stSell').textContent=String(sells);
   if(!S.log.length){
-    wrap.innerHTML='<div class="empty"><b>No signals yet</b>Arm the seven ICT checks, then run Scan Signal — or switch Auto Watch on and let it capture every bar close for you.</div>';
+    wrap.innerHTML='<div class="empty"><b>No signals yet</b>Arm the seven ICT checks, then run Scan Signal.</div>';
     return;
   }
   wrap.innerHTML=S.log.map(function(r){
-    var cls=r.side==='BUY'?'buy':'sell', src=r.src==='auto'?'auto watch':(r.src==='save'?'saved':'scan');
+    var cls=r.side==='BUY'?'buy':'sell';
     return '<article class="sig-item '+cls+'">'+
       '<div class="si-top"><span class="badge '+(r.side==='BUY'?'buy':'sell')+' small">• '+r.side+'</span><b>XAUUSD</b><span class="si-tf">'+r.tf+'</span>'+
-      '<span class="si-score">'+r.aligned+'/'+r.en+' · '+r.conf+'%</span><i>'+r.date+' '+r.time+' GMT+7 · '+src+(r.by?' · '+esc(r.by):'')+'</i></div>'+
+      '<span class="si-score">'+r.aligned+'/'+r.en+' · '+r.conf+'%</span><i>'+r.date+' '+r.time+' GMT+7</i></div>'+
       '<div class="si-levels"><span>Entry <b>'+fmt(r.entry,2)+'</b></span><span>SL <b>'+fmt(r.sl,2)+'</b></span><span>TP1 <b>'+fmt(r.tp1,2)+'</b></span><span>TP2 <b>'+fmt(r.tp2,2)+'</b></span><span>TP3 <b>'+fmt(r.tp3,2)+'</b></span><span>R:R <b>'+r.rr+'</b></span></div>'+
-      '<div class="si-foot"><span>Invalidation: '+r.tf+' close '+(r.side==='BUY'?'below':'above')+' '+fmt(r.sl,2)+'</span>'+
+      '<div class="si-foot"><span>'+esc(r.by||'Engine')+'</span>'+
       '<button class="mini" data-act="copy" data-id="'+r.id+'">Copy</button><button class="mini" data-act="del" data-id="'+r.id+'">Delete</button></div>'+
       '</article>';
   }).join('');
 }
 function renderCode(){
-  var lv=S.live; if(!lv||!lv.ready){ $('#jsonOut').textContent=JSON.stringify({status:lv&&lv.reason?lv.reason:'warming up'},null,2); return; }
+  var lv=S.live; if(!lv||!lv.ready){ $('#jsonOut').textContent=JSON.stringify({status:lv&&lv.reason?lv.reason:'warming up',worker:WORKER_BASE},null,2); return; }
   var v=activeView(), checks={};
   XD_ORDER.forEach(function(k){ var it=lv.items[k]; checks[k]={armed:!!S.armed[k],on:!!it.on,lean:it.on?(it.dir>0?'bullish':'bearish'):'none',note:it.note}; });
-  var obj={pair:'XAUUSD', chart:'TradingView '+TV_SYMBOL, generatedAt:iso7(Date.now()), entryTimeframe:S.tf, macroTimeframe:TFCFG[S.tf].macroLabel,
-    price:lv.price, macroBias:lv.macroBias,
-    formula:'ICT + MSNR + SMC + CRT + SMT + LIQ + CISD',
-    signal:v.signal, decidedBy:v.by, confluencePct:v.conf, checksAligned:v.aligned+'/'+v.en, threshold:S.threshold, bull:lv.bull, bear:lv.bear,
-    levels:v.entry?{entry:v.entry,stopLoss:v.sl,tp1:v.tp1,tp2:v.tp2,tp3:v.tp3,riskReward:v.rr,invalidation:v.invalidation}:null,
-    aiReasoning:v.llm?v.llmReason:null, checks:checks,
-    smart:{htfTrend:S.htf,filters:S.smart,stopMode:lv.stopMode||null,filterBlock:v.filt||null},
-    data:{tradingView:{updatedAt:iso7(S.tvAt),bar:{open:xr(S.tv.open,2),high:xr(S.tv.high,2),low:xr(S.tv.low,2),close:xr(S.tv.close,2)}},
-          candles:{source:S.candleSrc,comparison:S.candleCmp||null,updatedAt:S.candleAt?iso7(S.candleAt):null}},
-    newsGate:{armed:S.newsGate,blocked:!!(S.newsGate&&S.news&&S.news.blocked)}};
-  $('#jsonOut').textContent=JSON.stringify(obj,null,2);
+  $('#jsonOut').textContent=JSON.stringify({worker:WORKER_BASE,pair:'XAUUSD',chart:'TradingView '+TV_SYMBOL,generatedAt:iso7(Date.now()),signal:v.signal,confluencePct:v.conf,checks:checks},null,2);
 }
 function renderSettings(){
   $('#setTh').value=S.threshold; $('#setThVal').textContent=S.threshold+' / '+(S.smart.skipMsnr?6:7);
@@ -1621,232 +1517,78 @@ function renderSettings(){
 function setView(v){
   S.view=v;
   $$('.view').forEach(function(el){ el.hidden=(el.id!=='view-'+v); });
-  $$('.dock button').forEach(function(b){
-    var a=b.dataset.view===v; b.classList.toggle('active',a);
-    if(a) b.setAttribute('aria-current','page'); else b.removeAttribute('aria-current');
-  });
+  $$('.dock button').forEach(function(b){ var a=b.dataset.view===v; b.classList.toggle('active',a); });
   if(v==='code') renderCode();
   if(v==='signals') renderSignals();
   if(v==='settings') renderSettings();
   window.scrollTo({top:0,behavior:'smooth'});
 }
 
-/* ---------- toast / beep / clipboard ---------- */
 var toastTimer=null;
-function toast(msg){
-  var el=$('#toast'); el.textContent=msg; el.classList.add('show');
-  clearTimeout(toastTimer); toastTimer=setTimeout(function(){ el.classList.remove('show'); },3000);
-}
+function toast(msg){ var el=$('#toast'); el.textContent=msg; el.classList.add('show'); clearTimeout(toastTimer); toastTimer=setTimeout(function(){ el.classList.remove('show'); },3000); }
 function flash(el){ if(!el) return; el.classList.remove('flash'); void el.offsetWidth; el.classList.add('flash'); }
 var actx=null;
-function beep(freq){
-  try{
-    actx=actx||new (window.AudioContext||window.webkitAudioContext)();
-    var o=actx.createOscillator(),g=actx.createGain();
-    o.type='sine'; o.frequency.value=freq;
-    g.gain.setValueAtTime(0.0001,actx.currentTime);
-    g.gain.exponentialRampToValueAtTime(0.07,actx.currentTime+0.02);
-    g.gain.exponentialRampToValueAtTime(0.0001,actx.currentTime+0.3);
-    o.connect(g); g.connect(actx.destination); o.start(); o.stop(actx.currentTime+0.32);
-  }catch(e){}
-}
-function copyText(t){
-  function fallbackCopy(txt){
-    try{
-      var ta=document.createElement('textarea'); ta.value=txt;
-      ta.style.position='fixed'; ta.style.top='-1000px'; ta.style.opacity='0';
-      document.body.appendChild(ta); ta.focus(); ta.select();
-      var ok=document.execCommand('copy'); ta.remove(); return ok;
-    }catch(e){ return false; }
-  }
-  return new Promise(function(res){
-    if(navigator.clipboard&&navigator.clipboard.writeText){
-      navigator.clipboard.writeText(t).then(function(){res(true)},function(){res(fallbackCopy(t))});
-    } else res(fallbackCopy(t));
-  });
-}
+function beep(freq){ try{ actx=actx||new (window.AudioContext||window.webkitAudioContext)(); var o=actx.createOscillator(),g=actx.createGain(); o.type='sine'; o.frequency.value=freq; g.gain.setValueAtTime(0.0001,actx.currentTime); g.gain.exponentialRampToValueAtTime(0.07,actx.currentTime+0.02); g.gain.exponentialRampToValueAtTime(0.0001,actx.currentTime+0.3); o.connect(g); g.connect(actx.destination); o.start(); o.stop(actx.currentTime+0.32); }catch(e){} }
+function copyText(t){ return navigator.clipboard&&navigator.clipboard.writeText?navigator.clipboard.writeText(t).then(function(){return true},function(){return false}):Promise.resolve(false); }
 
-/* ---------- OHLC modal ---------- */
 function openOhlc(){
-  var d=S.tv; if(!d){ toast('No TradingView bar yet — still connecting'); return; }
-  var tf=S.tf, rows=[
-    ['Bar time (GMT+7)', hm(S.tvAt)+' · '+tf+' bar · updated '+hms(S.tvAt)],
-    ['Open', fmt(d.open,2)],['High', fmt(d.high,2)],['Low', fmt(d.low,2)],['Close', fmt(d.close,2)],
-    ['Range (H − L)', (d.high!=null&&d.low!=null)?fmt(d.high-d.low,2):'–'],
-    ['Volume', d.volume!=null?Math.round(d.volume).toLocaleString('en-US'):'–'],
-    ['Change', (d.change_abs!=null?(d.change_abs>=0?'+':'')+fmt(d.change_abs,3)+' ('+(d.change>=0?'+':'')+Number(d.change).toFixed(2)+'%)':'–')],
-    ['ATR ('+tf+') · TradingView', fmt(tvVal(tf,'ATR'),2)],
-    ['RSI ('+tf+') · TradingView', fmt(tvVal(tf,'RSI'),1)],
-    ['MACD / signal ('+tf+')', fmt(tvVal(tf,'MACD.macd'),2)+' / '+fmt(tvVal(tf,'MACD.signal'),2)],
-    ['EMA 20 / 50 / 200 ('+tf+')', fmt(tvVal(tf,'EMA20'),2)+' / '+fmt(tvVal(tf,'EMA50'),2)+' / '+fmt(tvVal(tf,'EMA200'),2)],
-    ['ADX ('+tf+') · TradingView', fmt(tvVal(tf,'ADX'),1)],
-    ['TradingView rating ('+tf+')', tvVal(tf,'Recommend.All')!=null?((tvVal(tf,'Recommend.All')>0.05?'buy':tvVal(tf,'Recommend.All')<-0.05?'sell':'neutral')+' '+fmt(tvVal(tf,'Recommend.All'),2)):'–']
-  ];
-  var html='<table class="ohlc-table"><tbody>'+rows.map(function(x){ return '<tr><td>'+x[0]+'</td><td>'+x[1]+'</td></tr>'; }).join('')+'</tbody></table>';
-  $('#ohlcBody').innerHTML=html;
-  $('#ohlcSub').textContent='Live '+tf+' bar and indicators from the TradingView scanner ('+TV_SYMBOL+')'+(S.candleState==='ok'?' · the 7 ICT checks read '+S.candleSrc+' candles aligned to this price':'')+'. Confirm it against your broker before acting on a setup.';
-  var p=$('#ohlcModalPill');
-  p.textContent=S.ohlcVerified?'CHECKED':'MANUAL'; p.className='pill'+(S.ohlcVerified?' ok':' warn');
-  $('#ohlcConfirm').textContent=S.ohlcVerified?'Checked ✓':'Mark bar checked';
+  var d=S.tv; if(!d){ toast('No TradingView bar yet'); return; }
+  var tf=S.tf, rows=[['Open',fmt(d.open,2)],['High',fmt(d.high,2)],['Low',fmt(d.low,2)],['Close',fmt(d.close,2)],['RSI',fmt(tvVal(tf,'RSI'),1)],['EMA50',fmt(tvVal(tf,'EMA50'),2)]];
+  $('#ohlcBody').innerHTML='<table class="ohlc-table"><tbody>'+rows.map(function(x){return '<tr><td>'+x[0]+'</td><td>'+x[1]+'</td></tr>'}).join('')+'</tbody></table>';
   $('#ohlcModal').hidden=false;
-  setTimeout(function(){ $('#ohlcClose').focus(); },30);
 }
 function closeOhlc(){ $('#ohlcModal').hidden=true; }
 
-/* ---------- events ---------- */
 function bindEvents(){
   $('#btnScan').addEventListener('click',function(){ runScan(false); });
-  $('#btnPreset').addEventListener('click',function(){
-    var all=armedCount()===7;
-    armAll(!all);
-    afterChecksChanged();
-    toast(all?'Preset 7P cleared — all checks off':'Preset 7P applied — all seven ICT checks armed');
-  });
+  $('#btnPreset').addEventListener('click',function(){ var all=armedCount()===7; armAll(!all); afterChecksChanged(); toast(all?'Cleared':'Armed 7P'); });
   $('#btnOhlc').addEventListener('click',openOhlc);
   $('#ohlcClose').addEventListener('click',closeOhlc);
-  $('#ohlcModal').addEventListener('click',function(e){ if(e.target===this) closeOhlc(); });
-  document.addEventListener('keydown',function(e){ if(e.key==='Escape'&&!$('#ohlcModal').hidden) closeOhlc(); });
-  $('#ohlcConfirm').addEventListener('click',function(){
-    S.ohlcVerified=!S.ohlcVerified; renderNews();
-    var p=$('#ohlcModalPill'); p.textContent=S.ohlcVerified?'CHECKED':'MANUAL'; p.className='pill'+(S.ohlcVerified?' ok':' warn');
-    this.textContent=S.ohlcVerified?'Checked ✓':'Mark bar checked';
-    toast(S.ohlcVerified?'Bar marked checked for this '+S.tf+' candle':'Bar check cleared');
-  });
-
-  $$('.tf-card').forEach(function(b){
-    b.addEventListener('click',function(){
-      var key=b.dataset.tf;
-      if(S.tf===key) return;
-      S.tf=key; S.ohlcVerified=false; S.llmResult=null; S.llmNote=null;
-      $$('.tf-card').forEach(function(x){ var a=x.dataset.tf===S.tf; x.classList.toggle('active',a); x.setAttribute('aria-pressed',a?'true':'false'); });
-      mountTV(TFCFG[key].tvNum);
-      S.lastBar=null;
-      recompute(); renderAll();
-      toast('Chart switched to '+key+' — the 7 ICT checks now read '+key+' candles (macro '+TFCFG[key].macroLabel+')');
-    });
-  });
-
-  $('#newsGateBtn').addEventListener('click',function(){
-    S.newsGate=!S.newsGate; recompute(); renderAll(); renderSettings();
-    toast(S.newsGate?'News gate on — entries pause around sample releases':'News gate off — entries run through news');
-  });
-  $('#btnWatch').addEventListener('click',function(){
-    S.autoWatch=!S.autoWatch; renderSettings(); renderAll();
-    toast(S.autoWatch?'Watch on — auto-scan every '+S.tf+' candle close':'Watch off — Auto Watch is idle');
-  });
-  $('#btnCopy').addEventListener('click',function(){
-    var v=activeView(); if(!v) return;
-    copyText(signalText(v,S.live)).then(function(ok){ toast(ok?'Signal copied to clipboard':'Clipboard is blocked by the browser'); });
-  });
-  $('#btnSave').addEventListener('click',function(){
-    var v=activeView(); if(!v) return;
-    if(v.signal==='NO_TRADE'){ toast('Nothing to save — the verdict is NO_TRADE on '+S.tf); return; }
-    var last=S.log[0];
-    if(last&&last.side===v.signal&&last.tf===S.tf&&(Date.now()-last.ts)<60000){ toast('Already saved a moment ago'); return; }
-    pushLog(v,'save'); toast('Saved to Signals');
-  });
-  $('#btnTg').addEventListener('click',function(){
-    var v=activeView(); if(!v) return;
-    var text=signalText(v,S.live), url='https://t.me/share/url?url='+encodeURIComponent(location.href.split('#')[0])+'&text='+encodeURIComponent(text);
-    var w=window.open(url,'_blank','noopener');
-    if(!w){ copyText(text).then(function(){ toast('Pop-up blocked — signal copied, paste it into Telegram'); }); }
-  });
-
+  $('#ohlcConfirm').addEventListener('click',function(){ S.ohlcVerified=!S.ohlcVerified; renderNews(); closeOhlc(); });
+  $$('.tf-card').forEach(function(b){ b.addEventListener('click',function(){ var k=b.dataset.tf; if(S.tf===k)return; S.tf=k; $$('.tf-card').forEach(function(x){x.classList.toggle('active',x.dataset.tf===k)}); mountTV(TFCFG[k].tvNum); recompute(); renderAll(); }); });
+  $('#newsGateBtn').addEventListener('click',function(){ S.newsGate=!S.newsGate; recompute(); renderAll(); });
+  $('#btnWatch').addEventListener('click',function(){ S.autoWatch=!S.autoWatch; renderAll(); });
+  $('#btnCopy').addEventListener('click',function(){ copyText(signalText(activeView())).then(function(ok){toast(ok?'Copied':'Blocked')}); });
+  $('#btnSave').addEventListener('click',function(){ var v=activeView(); if(!v||v.signal==='NO_TRADE')return toast('NO_TRADE'); pushLog(v,'save'); toast('Saved'); });
+  $('#btnTg').addEventListener('click',function(){ var t=signalText(activeView()); window.open('https://t.me/share/url?url='+encodeURIComponent(WORKER_BASE)+'&text='+encodeURIComponent(t),'_blank','noopener'); });
   $$('.dock button').forEach(function(b){ b.addEventListener('click',function(){ setView(b.dataset.view); }); });
-
-  $('#sigList').addEventListener('click',function(ev){
-    var b=ev.target.closest('button[data-act]'); if(!b) return;
-    var rec=S.log.filter(function(r){return r.id===b.dataset.id})[0]; if(!rec) return;
-    if(b.dataset.act==='del'){ S.log=S.log.filter(function(r){return r.id!==rec.id}); STORE.set('xaudesk.log',S.log); renderSignals(); toast('Signal removed'); }
-    else {
-      var txt='XAUUSD '+rec.tf+' · '+rec.side+' '+rec.time+' GMT+7\nICT checks '+rec.aligned+'/'+rec.en+' ('+rec.conf+'%) · R:R '+rec.rr+'\nEntry '+fmt(rec.entry,2)+' | SL '+fmt(rec.sl,2)+' | TP1 '+fmt(rec.tp1,2)+' | TP2 '+fmt(rec.tp2,2)+' | TP3 '+fmt(rec.tp3,2);
-      copyText(txt).then(function(ok){ toast(ok?'Signal copied':'Clipboard is blocked by the browser'); });
-    }
-  });
-  $('#btnExport').addEventListener('click',function(){
-    if(!S.log.length){ toast('Journal is empty — save a signal first'); return; }
-    var blob=new Blob([JSON.stringify({pair:'XAUUSD',formula:'ICT + MSNR + SMC + CRT + SMT + LIQ + CISD',exportedAt:iso7(Date.now()),signals:S.log},null,2)],{type:'application/json'});
-    var a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='xaudesk-signals.json';
-    document.body.appendChild(a); a.click(); a.remove();
-    setTimeout(function(){ URL.revokeObjectURL(a.href); },2000);
-    toast('Journal exported as xaudesk-signals.json');
-  });
-  $('#btnClear').addEventListener('click',function(){
-    if(!S.log.length){ toast('Journal is already empty'); return; }
-    if(!window.confirm('Clear all '+S.log.length+' signals from the journal?')) return;
-    S.log=[]; STORE.set('xaudesk.log',S.log); renderSignals(); toast('Journal cleared');
-  });
-  $('#btnCopyJson').addEventListener('click',function(){
-    copyText($('#jsonOut').textContent).then(function(ok){ toast(ok?'JSON copied to clipboard':'Clipboard is blocked by the browser'); });
-  });
-
-  $('#setTh').addEventListener('input',function(){
-    S.threshold=+this.value; renderSettings(); recompute(); renderAll();
-  });
+  $('#sigList').addEventListener('click',function(ev){ var b=ev.target.closest('button[data-act]'); if(!b)return; if(b.dataset.act==='del'){ S.log=S.log.filter(function(r){return r.id!==b.dataset.id}); STORE.set('xaudesk.log',S.log); syncJournalToWorker(); renderSignals(); } });
+  $('#btnExport').addEventListener('click',function(){ var blob=new Blob([JSON.stringify(S.log,null,2)],{type:'application/json'}); var a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='xaudesk-signals.json'; a.click(); });
+  $('#btnClear').addEventListener('click',function(){ S.log=[]; STORE.set('xaudesk.log',[]); syncJournalToWorker(); renderSignals(); });
+  $('#btnCopyJson').addEventListener('click',function(){ copyText($('#jsonOut').textContent).then(function(ok){toast(ok?'JSON copied':'Blocked')}); });
+  $('#setTh').addEventListener('input',function(){ S.threshold=+this.value; renderSettings(); recompute(); renderAll(); });
   $('#setAuto').addEventListener('click',function(){ S.autoWatch=!S.autoWatch; renderSettings(); renderAll(); });
   $('#setSound').addEventListener('click',function(){ S.sound=!S.sound; renderSettings(); });
   $('#setNews').addEventListener('click',function(){ S.newsGate=!S.newsGate; renderSettings(); recompute(); renderAll(); });
-  function afterSmart(){
-    if(S.smart.skipMsnr&&S.threshold>6) S.threshold=6;
-    var mx=S.smart.skipMsnr?6:7; if(S.threshold>mx) S.threshold=mx;
-    STORE.set('xaudesk.smart',S.smart);
-    renderSettings(); recompute(); renderAll(); if(S.view==='code') renderCode();
-  }
-  $('#setSmart').addEventListener('click',function(){ var on=!smartAny(); S.smart={htf:on,skipMsnr:on,atrStop:on,session:on}; afterSmart(); toast(on?'Smart filter on — H1 trend + 6-check vote + 1.5×ATR stop + London/NY':'Smart filter off — raw 7-check engine'); });
+  function afterSmart(){ if(S.smart.skipMsnr&&S.threshold>6)S.threshold=6; STORE.set('xaudesk.smart',S.smart); renderSettings(); recompute(); renderAll(); }
+  $('#setSmart').addEventListener('click',function(){ var on=!smartAny(); S.smart={htf:on,skipMsnr:on,atrStop:on,session:on}; afterSmart(); });
   $('#setHtf').addEventListener('click',function(){ S.smart.htf=!S.smart.htf; afterSmart(); });
   $('#setMsnr').addEventListener('click',function(){ S.smart.skipMsnr=!S.smart.skipMsnr; afterSmart(); });
   $('#setAtr').addEventListener('click',function(){ S.smart.atrStop=!S.smart.atrStop; afterSmart(); });
   $('#setSes').addEventListener('click',function(){ S.smart.session=!S.smart.session; afterSmart(); });
-  $('#btnReset').addEventListener('click',function(){
-    armAll(false);
-    S.threshold=4; S.autoWatch=false; S.sound=true; S.newsGate=true; S.ohlcVerified=false;
-    S.smart={htf:true,skipMsnr:true,atrStop:true,session:true}; STORE.set('xaudesk.smart',S.smart);
-    renderSettings(); recompute(); renderAll();
-    toast('Defaults restored — checks off, threshold 4, news gate auto');
-  });
-
-  $('#llmProvider').addEventListener('change',function(){
-    S.llm.provider=this.value; STORE.set('xaudesk.llm.provider',S.llm.provider);
-    if(S.llm.provider==='gemini'&&!S.llm.model){ S.llm.model=DEFAULT_MODEL.gemini; STORE.set('xaudesk.llm.model',S.llm.model); }
-    S.llmResult=null; S.llmNote=null; $('#llmTestInfo').textContent='Not tested yet. The key is only used when you run a scan.';
-    renderLLM(); updateAnalystInfo(); renderAll();
-    toast(llmOn()?(S.llm.key?'AI analyst set to '+llmLabel()+' — add a key, then Scan Signal':'AI analyst set to '+llmLabel()+' — paste your API key in Settings, then Scan Signal'):'AI analyst off — using the built-in ICT engine');
-  });
-  $('#llmModel').addEventListener('input',function(){ S.llm.model=this.value.trim(); STORE.set('xaudesk.llm.model',S.llm.model); updateAnalystInfo(); });
-  $('#llmKey').addEventListener('input',function(){ S.llm.key=cleanKey(this.value); STORE.set('xaudesk.llm.key',S.llm.key); updateAnalystInfo(); });
-  $('#llmKey').addEventListener('change',function(){ this.value=cleanKey(this.value); S.llm.key=this.value; STORE.set('xaudesk.llm.key',S.llm.key); updateAnalystInfo(); });
-  $('#llmKey').addEventListener('blur',function(){ this.value=cleanKey(this.value); S.llm.key=this.value; STORE.set('xaudesk.llm.key',S.llm.key); updateAnalystInfo(); });
+  $('#btnReset').addEventListener('click',function(){ armAll(false); S.threshold=4; S.autoWatch=false; S.sound=true; S.newsGate=true; S.smart={htf:true,skipMsnr:true,atrStop:true,session:true}; renderSettings(); recompute(); renderAll(); });
+  $('#llmProvider').addEventListener('change',function(){ S.llm.provider=this.value; STORE.set('xaudesk.llm.provider',this.value); renderLLM(); });
+  $('#llmModel').addEventListener('input',function(){ S.llm.model=this.value.trim(); STORE.set('xaudesk.llm.model',S.llm.model); });
+  $('#llmKey').addEventListener('input',function(){ S.llm.key=cleanKey(this.value); STORE.set('xaudesk.llm.key',S.llm.key); });
   $('#llmBase').addEventListener('input',function(){ S.llm.base=this.value.trim(); STORE.set('xaudesk.llm.base',S.llm.base); });
   $('#llmTest').addEventListener('click',testAI);
-  $('#llmModel').addEventListener('change',function(){ renderLLM(); });
 }
-window.addEventListener('online',function(){ fetchTV().catch(function(){}); refreshCandles().catch(function(){}); });
-window.addEventListener('offline',function(){ renderFeed(); });
 
-/* ---------- boot ---------- */
 function boot(){
-  buildDial();
-  buildCritRows();
-  if(/preset/i.test(location.hash)) armAll(true);
-  bindEvents();
-  S.news=newsState();
-  renderSettings();
-  renderSignals();
-  renderAll();
+  buildDial(); buildCritRows(); bindEvents();
+  S.news=newsState(); renderSettings(); renderSignals(); renderAll();
   mountTV(TFCFG[S.tf].tvNum);
+  loadJournalFromWorker();
   fetchTV().catch(function(e){ S.tvErr=e&&e.message?e.message:'unreachable'; renderAll(); });
   fetchXag();
   refreshCandles().catch(function(){ S.candleState='none'; renderSettings(); renderAll(); });
-  setInterval(function(){ fetchTV().catch(function(e){ if(!S.tv){ S.tvErr=e&&e.message?e.message:'unreachable'; } renderAll(); }); },4000);
+  setInterval(function(){ fetchTV().catch(function(){}); },4000);
   setInterval(function(){ refreshCandles().catch(function(){}); },60000);
   setInterval(fetchXag,20000);
   setInterval(function(){ renderTicker(); },1000);
-  setInterval(function(){ if(S.view==='settings') renderSettings(); },15000);
 }
 if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',boot); else boot();
 })();
-
 </script>
-<script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"4edd5f8ec12a48cfa682ab8261b80a79","spa":2}' crossorigin="anonymous"></script>
 </body>
 </html>
