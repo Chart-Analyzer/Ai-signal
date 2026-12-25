@@ -370,6 +370,13 @@ select.field{appearance:none;padding-right:28px;background-image:linear-gradient
 <style id="v4">.dw-pills{display:flex;gap:6px;align-items:center;flex:none}
 @media (max-width:820px){.dw-pills{flex-wrap:wrap}}
 </style>
+<style id="v6">
+.smart-grid{display:flex;flex-wrap:wrap;gap:8px;width:100%}
+.chip{display:inline-flex;align-items:center;gap:8px;padding:8px 12px;border-radius:999px;border:1px solid var(--line);background:rgba(10,20,42,.6);color:var(--muted);font:600 12px var(--body);cursor:pointer;line-height:1.2}
+.chip i{width:8px;height:8px;border-radius:50%;background:#48557a;display:block;flex:none}
+.chip[aria-pressed="true"]{color:#d3def6;border-color:rgba(56,231,255,.45);background:rgba(19,52,84,.75)}
+.chip[aria-pressed="true"] i{background:#38e7ff;box-shadow:0 0 8px #38e7ff}
+</style>
 </head>
 <body>
 <div class="app">
@@ -558,6 +565,18 @@ select.field{appearance:none;padding-right:28px;background-image:linear-gradient
           <button class="sw" id="setNews" aria-pressed="true" aria-label="News Gate"></button>
         </div>
         <div class="set-row">
+          <div><b>Smart filter (accuracy)</b><small>Built from a 77-day M5 / 151-day M15 study of this engine: only trade setups that agree with the H1 trend (EMA50), vote on 6 checks without MSNR, use a 1.5×ATR stop and trade London / New York hours. Off = raw 7-check engine.</small></div>
+          <button class="sw" id="setSmart" aria-pressed="true" aria-label="Smart filter"></button>
+        </div>
+        <div class="set-row" id="smartRows">
+          <div class="smart-grid">
+            <button class="chip" id="setHtf" aria-pressed="true"><i></i>H1 trend filter (EMA50)</button>
+            <button class="chip" id="setMsnr" aria-pressed="true"><i></i>6-check vote — MSNR skipped</button>
+            <button class="chip" id="setAtr" aria-pressed="true"><i></i>SL 1.5×ATR</button>
+            <button class="chip" id="setSes" aria-pressed="true"><i></i>London/NY 14:00–23:00 GMT+7</button>
+          </div>
+        </div>
+        <div class="set-row">
           <div><b>Data source</b><small id="feedInfo">Connecting to TradingView…</small></div>
           <span class="dw-pills"><span class="pill" id="candlePill">…</span><span class="pill ok" id="feedPill">…</span></span>
         </div>
@@ -638,6 +657,12 @@ var XD_META={
 function xd1(v){return v==null||!isFinite(v)?'–':Number(v).toLocaleString('en-US',{minimumFractionDigits:1,maximumFractionDigits:1});}
 function xd2(v){return v==null||!isFinite(v)?'–':Number(v).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});}
 function xr(v,d){if(v==null||!isFinite(v))return null;var p=Math.pow(10,d);return Math.round(v*p)/p;}
+function atr14Of(c){
+  var n=c.length; if(n<20) return null; var i,p=n-15;
+  var tr=Math.max(c[p].h-c[p].l,Math.abs(c[p].h-c[p-1].c),Math.abs(c[p].l-c[p-1].c)); var a=tr;
+  for(i=p+1;i<n;i++){ tr=Math.max(c[i].h-c[i].l,Math.abs(c[i].h-c[i-1].c),Math.abs(c[i].l-c[i-1].c)); a=(a*13+tr)/14; }
+  return a;
+}
 function emaOf(vals,len){var k=2/(len+1),e=vals[0],out=[e],i;for(i=1;i<vals.length;i++){e=vals[i]*k+e*(1-k);out.push(e);}return out;}
 
 /* inp = {c5, d5, cMacro, tf, macro, enabled:{ICT:bool,..}, threshold, newsBlocked} */
@@ -645,7 +670,7 @@ function xdAnalyze(inp){
   var c5=inp.c5||[],d5=inp.d5||[],en=inp.enabled||{},tf=inp.tf||'M5',n=c5.length;
   var items={ICT:{on:false,dir:0,note:'No unfilled gap near price'},MSNR:{on:false,dir:0,note:'Mid-range'},SMC:{on:false,dir:0,note:'No structure break'},CRT:{on:false,dir:0,note:'No range sweep'},SMT:{on:false,dir:0,note:'No XAU / PAXG divergence'},LIQ:{on:false,dir:0,note:'No liquidity sweep'},CISD:{on:false,dir:0,note:'No delivery shift'}};
   if(n<45){
-    return {ready:false,side:'NO_TRADE',reason:'warming_up',dir:0,passed:0,enabledCount:0,bull:0,bear:0,score:0,price:n?c5[n-1].c:null,entry:null,sl:null,tp1:null,tp2:null,tp3:null,risk:null,rr:null,invalidation:null,macroBias:'FLAT',items:items};
+    return {ready:false,side:'NO_TRADE',reason:'warming_up',dir:0,passed:0,enabledCount:0,bull:0,bear:0,score:0,price:n?c5[n-1].c:null,entry:null,sl:null,tp1:null,tp2:null,tp3:null,risk:null,rr:null,invalidation:null,macroBias:'FLAT',items:items,stopMode:null,atr:null,filt:null};
   }
   var last=c5[n-1],prev=c5[n-2],prev2=c5[n-3],px=last.c,i,j,k;
 
@@ -720,33 +745,42 @@ function xdAnalyze(inp){
     }
   }
 
-  /* score */
+  /* score  (smart.skipMsnr = MSNR stays on the dial but is not voted) */
+  var smart=inp.smart||{};
   var enCount=0,bull=0,bear=0,q,it;
   for(q=0;q<XD_ORDER.length;q++){
-    k=XD_ORDER[q]; it=items[k]; it.enabled=!!en[k];
-    if(en[k]){enCount++; if(it.on){ if(it.dir>0)bull++; else if(it.dir<0)bear++; }}
+    k=XD_ORDER[q]; it=items[k];
+    it.armed=!!en[k];
+    it.enabled=!!en[k] && !(smart.skipMsnr && k==='MSNR');
+    if(it.enabled){enCount++; if(it.on){ if(it.dir>0)bull++; else if(it.dir<0)bear++; }}
   }
   var passed=Math.max(bull,bear);
   var dir=bull===bear?0:(bull>bear?1:-1);
   var score=enCount?Math.round(passed/enCount*100):0;
-  var side='NO_TRADE',reason='ok';
+  var side='NO_TRADE',reason='ok',filt=null;
   if(enCount===0)reason='no_filters';
   else if(passed<(inp.threshold||4)||dir===0)reason='below_threshold';
   else side=dir>0?'BUY':'SELL';
-  if(side!=='NO_TRADE'&&inp.newsBlocked){side='NO_TRADE';reason='news_block';}
+  if(side!=='NO_TRADE'&&smart.htf&&inp.htfTrend&&dir!==inp.htfTrend){ side='NO_TRADE'; reason='htf_filter'; filt='H1 trend is against this signal'; }
+  if(side!=='NO_TRADE'&&smart.session&&inp.sessionOk===false){ side='NO_TRADE'; reason='session_filter'; filt='outside the London / New York session'; }
+  if(side!=='NO_TRADE'&&inp.newsBlocked){side='NO_TRADE';reason='news_block'; filt='news gate closed';}
 
-  var entry=null,sl=null,tp1=null,tp2=null,tp3=null,rr=null,invalidation=null,risk=null;
+  var entry=null,sl=null,tp1=null,tp2=null,tp3=null,rr=null,invalidation=null,risk=null,stopMode='swing',atr=atr14Of(c5);
   if(side!=='NO_TRADE'){
     entry=px;
-    if(side==='BUY'){
+    if(smart.atrStop&&atr>0){
+      var Ra=Math.max(0.6,Math.min(60,atr*1.5));
+      sl=side==='BUY'?entry-Ra:entry+Ra; risk=Ra; stopMode='ATR 1.5×';
+    } else if(side==='BUY'){
       var swingLo=Math.min(prev.l,prev2.l,c5[n-4].l)-0.5;
       sl=Math.min(swingLo,entry-0.9); risk=entry-sl;
-      tp1=entry+risk; tp2=entry+risk*2; tp3=entry+risk*3;
     } else {
       var swingHi=Math.max(prev.h,prev2.h,c5[n-4].h)+0.5;
       sl=Math.max(swingHi,entry+0.9); risk=sl-entry;
-      tp1=entry-risk; tp2=entry-risk*2; tp3=entry-risk*3;
     }
+    tp1=side==='BUY'?entry+risk:entry-risk;
+    tp2=side==='BUY'?entry+risk*2:entry-risk*2;
+    tp3=side==='BUY'?entry+risk*3:entry-risk*3;
     rr='1:2';
     invalidation=tf+' close '+(side==='BUY'?'below':'above')+' '+xd2(sl);
   }
@@ -762,7 +796,8 @@ function xdAnalyze(inp){
 
   return {ready:true,side:side,reason:reason,dir:dir,passed:passed,bull:bull,bear:bear,enabledCount:enCount,score:score,grade:grade,
     price:px,entry:entry?xr(entry,3):null,sl:sl?xr(sl,2):null,tp1:tp1?xr(tp1,2):null,tp2:tp2?xr(tp2,2):null,tp3:tp3?xr(tp3,2):null,
-    risk:risk?xr(risk,2):null,rr:rr,invalidation:invalidation,macroBias:macroBias,items:items};
+    risk:risk?xr(risk,2):null,rr:rr,invalidation:invalidation,macroBias:macroBias,items:items,
+    stopMode:stopMode,atr:atr?xr(atr,2):null,filt:filt,skipMsnr:!!smart.skipMsnr};
 }
 /*__XD_ENGINE_END__*/
 
@@ -801,7 +836,8 @@ var STORE={
 };
 
 var S={
-  tf:'M5', tv:null, tvAt:0, tvErr:null, tvPrice:0, xag:null,
+  tf:'M5', tv:null, tvAt:0, tvErr:null, tvPrice:0, xag:null, htf:0,
+  smart:(function(){ var d=STORE.get('xaudesk.smart',null)||{}; return {htf:d.htf!==false,skipMsnr:d.skipMsnr!==false,atrStop:d.atrStop!==false,session:d.session!==false}; })(),
   hist:{M5:[],M15:[],H1:[]}, cmp:{M5:[],M15:[],H1:[]}, candleState:'none', candleSrc:'', candleCmp:'', candleAt:0,
   live:null, news:null, armed:{ICT:false,MSNR:false,SMC:false,CRT:false,SMT:false,LIQ:false,CISD:false},
   threshold:4, newsGate:true, autoWatch:false, sound:true,
@@ -948,16 +984,26 @@ function alignCmp(c5,cArr){
 }
 
 /* ---------- analysis ---------- */
+function h1Trend(){
+  var h=S.hist.H1||[];
+  if(h.length>=55){ var e=emaOf(h.map(function(x){return x.c;}),50); var d=h[h.length-1].c-e[e.length-1]; return d>0.02?1:(d<-0.02?-1:0); }
+  var e50=tvVal('60','EMA50'); if(e50!=null&&S.tvPrice) return S.tvPrice>e50?1:-1;
+  return 0;
+}
+function sessionOkNow(){ var h=new Date().getUTCHours(); return h>=7&&h<16; }
+function smartAny(){ return !!(S.smart.htf||S.smart.skipMsnr||S.smart.atrStop||S.smart.session); }
 function recompute(){
   var cfg=TFCFG[S.tf], c=S.hist[cfg.key]||[], m=S.hist[cfg.macroKey]||[];
   S.news=newsState();
+  S.htf=h1Trend();
+  var common={tf:S.tf,macro:cfg.macroLabel,enabled:S.armed,threshold:S.threshold,smart:S.smart,htfTrend:S.htf,sessionOk:sessionOkNow()};
   if(c.length<45||!S.tvPrice){
-    S.live=xdAnalyze({c5:c.length>=45?c:[],d5:[],cMacro:m,tf:S.tf,macro:cfg.macroLabel,enabled:S.armed,threshold:S.threshold,newsBlocked:false});
-    if(c.length<45) S.live={ready:false,side:'NO_TRADE',reason:'no_candles',dir:0,passed:0,enabledCount:0,bull:0,bear:0,score:0,price:S.tvPrice||null,entry:null,sl:null,tp1:null,tp2:null,tp3:null,risk:null,rr:null,invalidation:null,macroBias:'FLAT',items:null};
+    S.live=xdAnalyze({c5:c.length>=45?c:[],d5:[],cMacro:m,newsBlocked:false,tf:common.tf,macro:common.macro,enabled:common.enabled,threshold:common.threshold,smart:common.smart,htfTrend:common.htfTrend,sessionOk:common.sessionOk});
+    if(c.length<45) S.live={ready:false,side:'NO_TRADE',reason:'no_candles',dir:0,passed:0,enabledCount:0,bull:0,bear:0,score:0,price:S.tvPrice||null,entry:null,sl:null,tp1:null,tp2:null,tp3:null,risk:null,rr:null,invalidation:null,macroBias:'FLAT',items:null,stopMode:null,atr:null,filt:null};
     return;
   }
-  S.live=xdAnalyze({c5:c,d5:alignCmp(c,S.cmp[cfg.key]),cMacro:m,tf:S.tf,macro:cfg.macroLabel,enabled:S.armed,threshold:S.threshold,
-                  newsBlocked:S.newsGate&&S.news.blocked});
+  S.live=xdAnalyze({c5:c,d5:alignCmp(c,S.cmp[cfg.key]),cMacro:m,newsBlocked:S.newsGate&&S.news.blocked,
+                  tf:common.tf,macro:common.macro,enabled:common.enabled,threshold:common.threshold,smart:common.smart,htfTrend:common.htfTrend,sessionOk:common.sessionOk});
 }
 function newsState(){
   var now=Date.now(),d=g7(now),dayStart=Date.UTC(d.getUTCFullYear(),d.getUTCMonth(),d.getUTCDate())-7*3600e3;
@@ -1043,7 +1089,7 @@ function renderDial(){
   var segs=$$('#dialSegs .seg'), i, k, lit, it;
   for(i=0;i<segs.length;i++){
     k=XD_ORDER[i]; it=lv.items&&lv.items[k];
-    lit=S.scanning?(i<=S.scanStep):!!(S.armed[k]&&it&&it.on);
+    lit=S.scanning?(i<=S.scanStep):!!(S.armed[k]&&it&&it.on&&it.enabled!==false);
     segs[i].classList.toggle('on',!!lit);
   }
   var en=lv.enabledCount||0;
@@ -1053,6 +1099,7 @@ function renderDial(){
   if(S.scanning){ biasEl.textContent='SCANNING'; biasEl.dataset.tone='flat'; }
   else if(S.llmBusy){ biasEl.textContent='AI ANALYZING'; biasEl.dataset.tone='flat'; }
   else if(lv.reason==='no_candles'||lv.reason==='warming_up'){ biasEl.textContent='WAITING FOR CANDLES'; biasEl.dataset.tone='off'; }
+  else if(lv.reason==='htf_filter'||lv.reason==='session_filter'){ biasEl.textContent=(lv.reason==='htf_filter'?'H1 TREND BLOCKS IT':'SESSION CLOSED'); biasEl.dataset.tone='off'; }
   else if(!en){ biasEl.textContent='CHECKS OFF'; biasEl.dataset.tone='off'; }
   else if(lv.dir>0){ biasEl.textContent='BULLISH · '+lv.bull+' ON'; biasEl.dataset.tone='bull'; }
   else if(lv.dir<0){ biasEl.textContent='BEARISH · '+lv.bear+' ON'; biasEl.dataset.tone='bear'; }
@@ -1064,7 +1111,7 @@ function renderDial(){
     row.classList.toggle('armed',armed);
     row.classList.toggle('on',!!on);
     row.setAttribute('aria-pressed',armed?'true':'false');
-    row.querySelector('.crit-state').textContent=!armed?'OFF':(on?(it2.dir>0?'BULL':'BEAR'):'–');
+    row.querySelector('.crit-state').textContent=!armed?'OFF':((k2==='MSNR'&&S.smart.skipMsnr)?'SKIP':(on?(it2.dir>0?'BULL':'BEAR'):'–'));
     row.title=it2?it2.note:'';
   });
 }
@@ -1075,7 +1122,7 @@ function llmOn(){ return S.llm.provider!=='off'; }
 function activeView(){
   var lv=S.live; if(!lv) return null;
   var v={signal:lv.side,conf:lv.score,aligned:lv.passed,en:lv.enabledCount,grade:lv.grade||'',reason:lv.reason,dir:lv.dir,
-    entry:lv.entry,sl:lv.sl,tp1:lv.tp1,tp2:lv.tp2,tp3:lv.tp3,rr:lv.rr,invalidation:lv.invalidation,by:'ICT formula engine',llm:false,llmReason:null};
+    entry:lv.entry,sl:lv.sl,tp1:lv.tp1,tp2:lv.tp2,tp3:lv.tp3,rr:lv.rr,invalidation:lv.invalidation,by:'ICT formula engine',llm:false,llmReason:null,risk:lv.risk,stopMode:lv.stopMode,filt:lv.filt};
   var L=S.llmResult;
   if(L&&llmOn()&&lv.ready){
     v.llm=true; v.by=llmLabel(); v.llmReason=L.reasoning; v.engineSignal=lv.side; v.engineConf=lv.score;
@@ -1120,12 +1167,16 @@ function engineNarrative(lv){
   if(lv.enabledCount===0){ p.push('Checks are off — tap Preset 7P to arm all seven ICT checks.'); }
   else if(lv.side!=='NO_TRADE'){
     p.push('<b class="'+(lv.dir>0?'up':'down')+'">'+lv.side+'</b> — '+lv.passed+' of '+lv.enabledCount+' ICT checks aligned '+(lv.dir>0?'bullish':'bearish')+' · AI Confluence '+lv.score+'% ('+lv.grade+').');
+  } else if(lv.reason==='htf_filter'){
+    p.push('<b style="color:#ffd27a">NO_TRADE</b> — '+lv.passed+' of '+lv.enabledCount+' checks agree '+(lv.dir>0?'bullish':'bearish')+', but the <b>H1 trend filter</b> blocks it: H1 price is '+(S.htf>0?'above':'below')+' its EMA50, so only '+(S.htf>0?'BUY':'SELL')+' setups are allowed.');
+  } else if(lv.reason==='session_filter'){
+    p.push('<b style="color:#ffd27a">NO_TRADE</b> — '+lv.passed+' of '+lv.enabledCount+' checks agree '+(lv.dir>0?'bullish':'bearish')+', but the <b>session filter</b> only trades London / New York hours (14:00–23:00 GMT+7).');
   } else if(lv.reason==='news_block'){
     p.push('<b style="color:#ffd27a">NO_TRADE</b> — the news gate is closed around '+(S.news.blockedName||'a high-impact release')+'. '+lv.passed+' of '+lv.enabledCount+' checks aligned.');
   } else if(lv.dir===0){
     p.push('<b style="color:#ffd27a">NO_TRADE</b> — the checks disagree ('+lv.bull+' bullish vs '+lv.bear+' bearish). Wait for a majority.');
   } else {
-    var miss=XD_ORDER.filter(function(k2){ var it2=lv.items[k2]; return S.armed[k2]&&!(it2.on&&it2.dir===lv.dir); });
+    var miss=XD_ORDER.filter(function(k2){ var it2=lv.items[k2]; if(S.smart.skipMsnr&&k2==='MSNR') return false; return S.armed[k2]&&!(it2.on&&it2.dir===lv.dir); });
     p.push('<b style="color:#ffd27a">NO_TRADE</b> — '+lv.passed+' of '+lv.enabledCount+' ICT checks aligned '+(lv.dir>0?'bullish':'bearish')+', '+S.threshold+' needed. Still missing: '+miss.join(', ')+'.');
   }
   if(lv.enabledCount>0){
@@ -1136,6 +1187,15 @@ function engineNarrative(lv){
     }
     p.push(lines.join('<br>'));
   }
+  if(smartAny()&&lv.enabledCount>0){
+    var sm=[];
+    if(S.smart.htf) sm.push('H1 trend '+(S.htf>0?'↑ (price above EMA50)':S.htf<0?'↓ (price below EMA50)':'flat'));
+    if(S.smart.skipMsnr) sm.push('MSNR not voted (6-check)');
+    if(S.smart.atrStop) sm.push('SL 1.5×ATR'+(lv.atr?' = '+xd2(lv.atr*1.5)+' $':''));
+    if(S.smart.session) sm.push('London/NY session '+(sessionOkNow()?'open':'closed'));
+    p.push('Smart filter · '+sm.join(' · '));
+  }
+  if(lv.side!=='NO_TRADE'&&lv.risk) p.push('Management: at TP1 close 50% and move SL to entry, then hold to TP2 / TP3.');
   var tv=tvContextLine(); if(tv) p.push(tv);
   return p.map(function(t){return '<p>'+t+'</p>'}).join('');
 }
@@ -1172,7 +1232,7 @@ function renderSignal(){
   $('#invVal').textContent=live&&v.invalidation?v.invalidation:'–';
   $('#priceVal').textContent=fmt(lv.price||S.tvPrice,3);
   $('#btnWatch').classList.toggle('on',S.autoWatch);
-  $('#thChip').textContent=S.threshold+' / 7';
+  $('#thChip').textContent=S.threshold+' / '+(S.smart.skipMsnr?6:7);
   renderAi();
 }
 
@@ -1427,7 +1487,8 @@ function signalText(v,lv){
   if(v.signal==='NO_TRADE') return 'XAUUSD '+S.tf+' · NO_TRADE · '+(v.aligned||0)+'/'+(v.en||7)+' ICT checks aligned (needs '+S.threshold+') · '+t+' GMT+7';
   return 'XAUUSD '+S.tf+' · '+v.signal+' '+t+' GMT+7\n'+
     'ICT checks '+v.aligned+'/'+v.en+' ('+(v.conf)+'%) · R:R '+v.rr+(v.llm?' · AI: '+v.by:'')+'\n'+
-    'Entry '+fmt(v.entry,2)+' | SL '+fmt(v.sl,2)+' | TP1 '+fmt(v.tp1,2)+' | TP2 '+fmt(v.tp2,2)+' | TP3 '+fmt(v.tp3,2)+'\n'+
+    'Entry '+fmt(v.entry,2)+' | SL '+fmt(v.sl,2)+' ('+(v.stopMode||'swing')+') | TP1 '+fmt(v.tp1,2)+' | TP2 '+fmt(v.tp2,2)+' | TP3 '+fmt(v.tp3,2)+'\n'+
+    'Management: close 50% at TP1, move SL to entry, hold to TP2 / TP3\n'+
     'Invalidation: '+(v.invalidation||'–');
 }
 function renderSignals(){
@@ -1461,13 +1522,19 @@ function renderCode(){
     signal:v.signal, decidedBy:v.by, confluencePct:v.conf, checksAligned:v.aligned+'/'+v.en, threshold:S.threshold, bull:lv.bull, bear:lv.bear,
     levels:v.entry?{entry:v.entry,stopLoss:v.sl,tp1:v.tp1,tp2:v.tp2,tp3:v.tp3,riskReward:v.rr,invalidation:v.invalidation}:null,
     aiReasoning:v.llm?v.llmReason:null, checks:checks,
+    smart:{htfTrend:S.htf,filters:S.smart,stopMode:lv.stopMode||null,filterBlock:v.filt||null},
     data:{tradingView:{updatedAt:iso7(S.tvAt),bar:{open:xr(S.tv.open,2),high:xr(S.tv.high,2),low:xr(S.tv.low,2),close:xr(S.tv.close,2)}},
           candles:{source:S.candleSrc,comparison:S.candleCmp||null,updatedAt:S.candleAt?iso7(S.candleAt):null}},
     newsGate:{armed:S.newsGate,blocked:!!(S.newsGate&&S.news&&S.news.blocked)}};
   $('#jsonOut').textContent=JSON.stringify(obj,null,2);
 }
 function renderSettings(){
-  $('#setTh').value=S.threshold; $('#setThVal').textContent=S.threshold+' / 7';
+  $('#setTh').value=S.threshold; $('#setThVal').textContent=S.threshold+' / '+(S.smart.skipMsnr?6:7);
+  $('#setSmart').setAttribute('aria-pressed',smartAny()?'true':'false');
+  $('#setHtf').setAttribute('aria-pressed',S.smart.htf?'true':'false');
+  $('#setMsnr').setAttribute('aria-pressed',S.smart.skipMsnr?'true':'false');
+  $('#setAtr').setAttribute('aria-pressed',S.smart.atrStop?'true':'false');
+  $('#setSes').setAttribute('aria-pressed',S.smart.session?'true':'false');
   $('#setTh').style.setProperty('--fill',((S.threshold-2)/5*100)+'%');
   $('#setAuto').setAttribute('aria-pressed',S.autoWatch?'true':'false');
   $('#setSound').setAttribute('aria-pressed',S.sound?'true':'false');
@@ -1642,9 +1709,21 @@ function bindEvents(){
   $('#setAuto').addEventListener('click',function(){ S.autoWatch=!S.autoWatch; renderSettings(); renderAll(); });
   $('#setSound').addEventListener('click',function(){ S.sound=!S.sound; renderSettings(); });
   $('#setNews').addEventListener('click',function(){ S.newsGate=!S.newsGate; renderSettings(); recompute(); renderAll(); });
+  function afterSmart(){
+    if(S.smart.skipMsnr&&S.threshold>6) S.threshold=6;
+    var mx=S.smart.skipMsnr?6:7; if(S.threshold>mx) S.threshold=mx;
+    STORE.set('xaudesk.smart',S.smart);
+    renderSettings(); recompute(); renderAll(); if(S.view==='code') renderCode();
+  }
+  $('#setSmart').addEventListener('click',function(){ var on=!smartAny(); S.smart={htf:on,skipMsnr:on,atrStop:on,session:on}; afterSmart(); toast(on?'Smart filter on — H1 trend + 6-check vote + 1.5×ATR stop + London/NY':'Smart filter off — raw 7-check engine'); });
+  $('#setHtf').addEventListener('click',function(){ S.smart.htf=!S.smart.htf; afterSmart(); });
+  $('#setMsnr').addEventListener('click',function(){ S.smart.skipMsnr=!S.smart.skipMsnr; afterSmart(); });
+  $('#setAtr').addEventListener('click',function(){ S.smart.atrStop=!S.smart.atrStop; afterSmart(); });
+  $('#setSes').addEventListener('click',function(){ S.smart.session=!S.smart.session; afterSmart(); });
   $('#btnReset').addEventListener('click',function(){
     armAll(false);
     S.threshold=4; S.autoWatch=false; S.sound=true; S.newsGate=true; S.ohlcVerified=false;
+    S.smart={htf:true,skipMsnr:true,atrStop:true,session:true}; STORE.set('xaudesk.smart',S.smart);
     renderSettings(); recompute(); renderAll();
     toast('Defaults restored — checks off, threshold 4, news gate auto');
   });
