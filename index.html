@@ -125,10 +125,6 @@ b,strong{font-weight:600}
 .ch-price b{font:600 24px/1 var(--mono);letter-spacing:-.02em;font-variant-numeric:tabular-nums}
 .ch-price span{font:500 12px var(--mono);font-variant-numeric:tabular-nums}
 .ch-legend{margin-top:7px;display:flex;gap:12px;justify-content:flex-end;align-items:center;font:500 10px var(--mono);color:var(--dim);letter-spacing:.04em}
-.ch-legend i{display:inline-block;width:12px;height:2px;border-radius:2px;margin-right:5px;vertical-align:3px}
-.ch-legend i.e20{background:var(--gold)} .ch-legend i.e50{background:#6ea8ff} .ch-legend i.vol{background:rgba(122,152,218,.45);height:8px;width:6px;vertical-align:1px}
-.canvas-wrap{position:relative;height:clamp(300px,44vh,440px);margin:0 0 4px}
-.canvas-wrap canvas{position:absolute;inset:0;width:100%;height:100%;display:block;cursor:crosshair;touch-action:pan-y}
 
 /* signal card */
 .signal-card{padding:16px 18px 14px}
@@ -154,7 +150,6 @@ b,strong{font-weight:600}
 .levels.live .lvl.sl b{color:#ffa3b4}
 .levels.live .lvl.tp b{color:#8ff3e4}
 .levels.live .lvl.entry b{color:#8fe9f7}
-.sig-note{margin:12px 0 0;font:400 12.5px var(--body);color:var(--muted);line-height:1.55;min-height:20px}
 .sig-foot{display:flex;align-items:flex-end;gap:20px;flex-wrap:wrap;margin-top:13px;padding-top:12px;border-top:1px dashed var(--line)}
 .sf-meta span{display:block;font:600 9.5px var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--dim)}
 .sf-meta b{display:block;margin-top:4px;font:500 11.5px var(--mono);color:#c3d0ee;font-variant-numeric:tabular-nums}
@@ -285,12 +280,10 @@ input[type=range]::-moz-range-thumb{width:12px;height:12px;border-radius:50%;bac
 .x:hover{background:rgba(122,152,218,.18)}
 .modal-body{margin-top:14px}
 .ohlc-table{width:100%;border-collapse:collapse;font:500 11.5px var(--mono);font-variant-numeric:tabular-nums}
-.ohlc-table th{text-align:left;font:600 9.5px var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--dim);padding:0 8px 8px 0;border-bottom:1px solid var(--line)}
 .ohlc-table td{padding:8px 8px 8px 0;border-bottom:1px dashed var(--line);color:#c3d0ee;white-space:nowrap}
 .ohlc-table tr:last-child td{border-bottom:0}
 .ohlc-table td:first-child{color:var(--muted)}
 .modal-foot{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:16px}
-
 .disc{margin:26px 2px 0;padding-top:14px;border-top:1px solid var(--line);font:500 10.5px var(--mono);color:var(--dim);letter-spacing:.02em;text-align:center}
 
 /* ============ responsive ============ */
@@ -309,8 +302,6 @@ input[type=range]::-moz-range-thumb{width:12px;height:12px;border-radius:50%;bac
   .levels{grid-template-columns:repeat(3,minmax(0,1fr))}
   .lvl b{font-size:13.5px}
   .ch-price b{font-size:20px}
-  .canvas-wrap{height:clamp(270px,46vh,380px)}
-  .chart-card{padding:14px 8px 6px 12px}
   .dock{bottom:10px;gap:0;padding:5px;max-width:calc(100vw - 20px)}
   .dock button{padding:9px 11px;font-size:11.5px;gap:6px}
   #toast{bottom:82px}
@@ -320,21 +311,6 @@ input[type=range]::-moz-range-thumb{width:12px;height:12px;border-radius:50%;bac
   .sig-foot{gap:14px}
   .sf-actions{margin-left:0;width:100%}
   .mini{flex:1}
-}
-@media (max-width:520px){
-  .dock button{padding:9px 9px;font-size:10.5px;gap:5px}
-  .dock button svg{width:15px;height:15px}
-  .dock button .bub{display:none}
-  .pair h1{font-size:20px}
-  .pair h1 small{display:none}
-  .btn{height:40px;padding:0 13px;font-size:12.5px}
-  .toolbar .th-chip{display:none}
-  .crit-row{grid-template-columns:52px minmax(0,1fr) auto 34px;gap:8px}
-  .sig-strip{gap:12px 18px}
-}
-@media (max-width:392px){
-  .dock button span.lbl{display:none}
-  .dock button{padding:10px 13px}
 }
 .ch-title em.live{color:#7cf0dc;border-color:rgba(45,212,191,.42);background:rgba(45,212,191,.09)}
 .ch-title em.warn{color:#ffd98a;border-color:rgba(251,191,36,.4);background:rgba(251,191,36,.08)}
@@ -381,7 +357,6 @@ select.field{appearance:none;padding-right:28px;background-image:linear-gradient
 <body>
 <div class="app">
 
-  <!-- ============ header ============ -->
   <header class="top">
     <div class="brand">
       <span class="brand-mark" aria-hidden="true"><b>Au</b><i>79</i></span>
@@ -396,7 +371,6 @@ select.field{appearance:none;padding-right:28px;background-image:linear-gradient
     </div>
   </header>
 
-  <!-- ============ toolbar ============ -->
   <div class="toolbar">
     <button class="btn teal" id="btnOhlc" title="Inspect the live TradingView bar">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 6h4M7 4v4M7 16v4M5 16h4M13 10h4M15 8v4M15 18v2M13 18h4"/></svg>
@@ -415,12 +389,9 @@ select.field{appearance:none;padding-right:28px;background-image:linear-gradient
   </div>
 
   <main>
-    <!-- ============ live chart view ============ -->
     <section class="view" id="view-chart" aria-label="Live chart and AI signal">
       <div class="desk">
-
         <div class="col-main">
-          <!-- TradingView chart -->
           <section class="card chart-card" aria-label="TradingView gold chart">
             <div class="chart-head">
               <div class="ch-left">
@@ -442,7 +413,6 @@ select.field{appearance:none;padding-right:28px;background-image:linear-gradient
             </div>
           </section>
 
-          <!-- signal -->
           <section class="card signal-card" aria-label="AI trading signal">
             <div class="sig-head">
               <div class="sig-id"><b>XAUUSD</b><small id="sigMeta">Entry M5 / Macro M15 · HTF/LTF bias · TradingView OANDA:XAUUSD</small></div>
@@ -476,13 +446,11 @@ select.field{appearance:none;padding-right:28px;background-image:linear-gradient
         </div>
 
         <aside class="col-side">
-          <!-- timeframe -->
           <div class="tfs" role="group" aria-label="Timeframes">
             <button class="tf-card active" data-tf="M5" aria-pressed="true"><b>M5</b><span>Entry timeframe</span><small>Scalping / Micro</small></button>
             <button class="tf-card" data-tf="M15" aria-pressed="false"><b>M15</b><span>Macro timeframe</span><small>Intraday entry</small></button>
           </div>
 
-          <!-- AI analyzer -->
           <section class="card dial-card" aria-label="AI signal analyzer">
             <div class="dial-head"><h2>AI Signal Analyzer</h2><span class="dial-sub" id="dialSub">LIVE · M5</span></div>
             <div class="dial-wrap">
@@ -499,7 +467,6 @@ select.field{appearance:none;padding-right:28px;background-image:linear-gradient
             <ul class="crit-list" id="critList" aria-label="ICT checks"></ul>
           </section>
 
-          <!-- gates -->
           <section class="card gates" aria-label="Gates">
             <div class="gate-row">
               <div><b>OHLC Check (TradingView bar)</b><small>Live bar straight from the TV scanner</small></div>
@@ -518,7 +485,6 @@ select.field{appearance:none;padding-right:28px;background-image:linear-gradient
       </div>
     </section>
 
-    <!-- ============ signals view ============ -->
     <section class="view" id="view-signals" hidden>
       <div class="page-head">
         <div><h2>Signal journal</h2><p>Every scan you save, plus Auto Watch captures. Stored in this browser only.</p></div>
@@ -532,7 +498,6 @@ select.field{appearance:none;padding-right:28px;background-image:linear-gradient
       <div class="sig-list" id="sigList"></div>
     </section>
 
-    <!-- ============ code view ============ -->
     <section class="view" id="view-code" hidden>
       <div class="page-head">
         <div><h2>Signal API preview</h2><p>The exact object behind the card — TradingView inputs, check scores, AI verdict and levels.</p></div>
@@ -541,7 +506,6 @@ select.field{appearance:none;padding-right:28px;background-image:linear-gradient
       <div class="card code-card"><pre id="jsonOut">{"status":"warming up"}</pre></div>
     </section>
 
-    <!-- ============ settings view ============ -->
     <section class="view" id="view-settings" hidden>
       <div class="page-head">
         <div><h2>Settings</h2><p>Scanner thresholds, alert behaviour and the optional AI analyst.</p></div>
@@ -582,22 +546,22 @@ select.field{appearance:none;padding-right:28px;background-image:linear-gradient
         </div>
 
         <div class="set-row">
-          <div><b>AI analyst model</b><small>Optional. Sends the 7 ICT checks plus the TradingView indicator context to an OpenAI-compatible model for a written verdict. Off = the built-in ICT formula engine writes the analysis.</small></div>
+          <div><b>AI analyst model</b><small>Keys and model IDs are saved separately per provider so they never mix.</small></div>
           <select id="llmProvider" class="field" aria-label="AI analyst provider">
             <option value="off">Off — built-in engine</option>
             <option value="openai">OpenAI</option>
             <option value="openrouter">OpenRouter</option>
-            <option value="gemini">Google Gemini (gemini-2.5-flash) — paste your key</option>
+            <option value="gemini">Google Gemini (gemini-3.5-flash) — paste your key</option>
             <option value="custom">Custom (OpenAI-compatible)</option>
           </select>
         </div>
         <div class="set-row" id="llmRowModel" hidden>
-          <div><b>Model id</b><small>e.g. gpt-4o-mini (OpenAI) · google/gemini-2.5-flash (OpenRouter) · gemini-2.5-flash (Google Gemini)</small></div>
+          <div><b>Model id</b><small>e.g. gemini-3.5-flash (Google Gemini) · gpt-4o-mini (OpenAI) · google/gemini-2.5-flash (OpenRouter)</small></div>
           <input id="llmModel" class="field" type="text" placeholder="model id" autocomplete="off" spellcheck="false"/>
         </div>
         <div class="set-row" id="llmRowKey" hidden>
-          <div><b>API key</b><small>Optional if GEMINI_API_KEY is set on the Worker; otherwise stored in this browser (localStorage).</small></div>
-          <input id="llmKey" class="field" type="password" placeholder="sk-…" autocomplete="off" spellcheck="false"/>
+          <div><b>API key</b><small id="llmKeyHelp">Saved separately per provider in this browser (localStorage).</small></div>
+          <input id="llmKey" class="field" type="password" placeholder="AIza…" autocomplete="off" spellcheck="false"/>
         </div>
         <div class="set-row" id="llmRowWorker">
           <div><b>Worker URL</b><small>Connected Cloudflare Worker proxy for /tv, /candles, /ai, and /signals.</small></div>
@@ -618,7 +582,6 @@ select.field{appearance:none;padding-right:28px;background-image:linear-gradient
   </main>
 </div>
 
-<!-- ============ dock ============ -->
 <nav class="dock" aria-label="Sections">
   <button data-view="code" aria-label="Signal API"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l-5 6 5 6M15 6l5 6-5 6"/></svg><span class="lbl">Code</span></button>
   <button data-view="signals" aria-label="Signals"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h3l2.5-7 4 14 3-9 1.8 2H21"/></svg><span class="lbl">Signals</span><span class="bub" id="dockCount">0</span></button>
@@ -628,7 +591,6 @@ select.field{appearance:none;padding-right:28px;background-image:linear-gradient
 
 <div id="toast" role="status" aria-live="polite"></div>
 
-<!-- ============ OHLC modal ============ -->
 <div class="modal" id="ohlcModal" hidden>
   <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="ohlcTitle">
     <div class="modal-head">
@@ -643,11 +605,8 @@ select.field{appearance:none;padding-right:28px;background-image:linear-gradient
   </div>
 </div>
 
-<noscript><p style="text-align:center;color:#fbbf24;padding:30px">This analyzer needs JavaScript to load the TradingView chart and signal engine.</p></noscript>
-
 <script>
-/* ================= engine: the 7-point ICT formula on real candles (pure) ================= */
-/*__XD_ENGINE_START__*/
+/* ================= engine: 7-point ICT formula (kept intact) ================= */
 var XD_ORDER=['ICT','MSNR','SMC','CRT','SMT','LIQ','CISD'];
 var XD_META={
   ICT:{name:'Fair value gap',color:'#22d3ee'},
@@ -658,14 +617,13 @@ var XD_META={
   LIQ:{name:'Liquidity sweep',color:'#2dd4bf'},
   CISD:{name:'Delivery shift',color:'#8b93ff'}
 };
-
 function xd1(v){return v==null||!isFinite(v)?'–':Number(v).toLocaleString('en-US',{minimumFractionDigits:1,maximumFractionDigits:1});}
 function xd2(v){return v==null||!isFinite(v)?'–':Number(v).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});}
 function xr(v,d){if(v==null||!isFinite(v))return null;var p=Math.pow(10,d);return Math.round(v*p)/p;}
 function atr14Of(c){
   var n=c.length; if(n<20) return null; var i,p=n-15;
-  var tr=Math.max(c[p].h-c[p].l,Math.abs(c[p].h-c[p].c),Math.abs(c[p].l-c[p].c)); var a=tr;
-  for(i=p+1;i<n;i++){ tr=Math.max(c[i].h-c[i].l,Math.abs(c[i].h-c[i].c),Math.abs(c[i].l-c[i].c)); a=(a*13+tr)/14; }
+  var tr=Math.max(c[p].h-c[p].l,Math.abs(c[p].h-c[p-1].c),Math.abs(c[p].l-c[p-1].c)); var a=tr;
+  for(i=p+1;i<n;i++){ tr=Math.max(c[i].h-c[i].l,Math.abs(c[i].h-c[i-1].c),Math.abs(c[i].l-c[i-1].c)); a=(a*13+tr)/14; }
   return a;
 }
 function emaOf(vals,len){var k=2/(len+1),e=vals[0],out=[e],i;for(i=1;i<vals.length;i++){e=vals[i]*k+e*(1-k);out.push(e);}return out;}
@@ -677,40 +635,28 @@ function xdAnalyze(inp){
     return {ready:false,side:'NO_TRADE',reason:'warming_up',dir:0,passed:0,enabledCount:0,bull:0,bear:0,score:0,price:n?c5[n-1].c:null,entry:null,sl:null,tp1:null,tp2:null,tp3:null,risk:null,rr:null,invalidation:null,macroBias:'FLAT',items:items,stopMode:null,atr:null,filt:null};
   }
   var last=c5[n-1],prev=c5[n-2],prev2=c5[n-3],px=last.c,i,j,k;
-
-  var ict=items.ICT;
   for(i=n-3;i>=Math.max(3,n-22);i--){
     var a=c5[i-2],b=c5[i];
-    if(b.l>a.h+0.55){
-      var gLo=a.h,gHi=b.l;
-      if(px>=gLo-0.2&&px<=gHi+0.6){ict={on:true,dir:1,note:'Bull FVG '+xd1(gLo)+'–'+xd1(gHi)+' holding',level:(gLo+gHi)/2};break;}
-    } else if(b.h<a.l-0.55){
-      var bLo=b.h,bHi=a.l;
-      if(px<=bHi+0.2&&px>=bLo-0.6){ict={on:true,dir:-1,note:'Bear FVG '+xd1(bLo)+'–'+xd1(bHi)+' holding',level:(bLo+bHi)/2};break;}
-    }
+    if(b.l>a.h+0.55 && px>=a.h-0.2 && px<=b.l+0.6){ items.ICT={on:true,dir:1,note:'Bull FVG '+xd1(a.h)+'–'+xd1(b.l)+' holding',level:(a.h+b.l)/2}; break; }
+    if(b.h<a.l-0.55 && px<=a.l+0.2 && px>=b.h-0.6){ items.ICT={on:true,dir:-1,note:'Bear FVG '+xd1(b.h)+'–'+xd1(a.l)+' holding',level:(b.h+a.l)/2}; break; }
   }
-  items.ICT=ict;
-
   var hi=-Infinity,lo=Infinity;
   for(i=Math.max(0,n-44);i<=n-4;i++){if(c5[i].h>hi)hi=c5[i].h;if(c5[i].l<lo)lo=c5[i].l;}
   if(px-lo<=1.5)items.MSNR={on:true,dir:1,note:'Testing 40-bar support '+xd2(lo),level:lo};
   else if(hi-px<=1.5)items.MSNR={on:true,dir:-1,note:'Testing 40-bar resistance '+xd2(hi),level:hi};
   else items.MSNR={on:false,dir:0,note:'Mid-range · S '+xd1(lo)+' / R '+xd1(hi),level:null};
-
   for(k=n-2;k>=Math.max(n-7,32);k--){
     var hh=-Infinity,ll=Infinity;
     for(j=k-30;j<k;j++){if(c5[j].h>hh)hh=c5[j].h;if(c5[j].l<ll)ll=c5[j].l;}
     if(c5[k].c>hh+0.03){items.SMC={on:true,dir:1,note:'Bullish BOS above '+xd2(hh),level:hh};break;}
     if(c5[k].c<ll-0.03){items.SMC={on:true,dir:-1,note:'Bearish BOS below '+xd2(ll),level:ll};break;}
   }
-
   for(k=n-2;k>=Math.max(n-5,4);k--){
     var rH=-Infinity,rL=Infinity;
     for(j=k-3;j<k;j++){if(c5[j].h>rH)rH=c5[j].h;if(c5[j].l<rL)rL=c5[j].l;}
     if(c5[k].l<rL-0.05&&c5[k].c>rL+0.08){items.CRT={on:true,dir:1,note:'Swept '+xd1(rL)+' low, closed back inside',level:rL};break;}
     if(c5[k].h>rH+0.05&&c5[k].c<rH-0.08){items.CRT={on:true,dir:-1,note:'Swept '+xd1(rH)+' high, closed back inside',level:rH};break;}
   }
-
   if(d5.length===n){
     for(k=n-2;k>=Math.max(n-9,16);k--){
       var gLo2=Infinity,gHi2=-Infinity,dLo=Infinity,dHi=-Infinity,cnt=0;
@@ -723,14 +669,12 @@ function xdAnalyze(inp){
       if(c5[k].h>gHi2+0.2&&d5[k].l>dLo+0.5){items.SMT={on:true,dir:-1,note:'Gold broke a high; PAXG made no new low',level:gHi2};break;}
     }
   }
-
   for(k=n-2;k>=Math.max(n-4,20);k--){
     var lh=-Infinity,llm=Infinity;
     for(j=k-16;j<k;j++){if(c5[j].h>lh)lh=c5[j].h;if(c5[j].l<llm)llm=c5[j].l;}
     if(c5[k].l<llm-0.05&&c5[k].c>llm+0.15){items.LIQ={on:true,dir:1,note:'Sell-side liquidity swept at '+xd2(llm),level:llm};break;}
     if(c5[k].h>lh+0.05&&c5[k].c<lh-0.15){items.LIQ={on:true,dir:-1,note:'Buy-side liquidity swept at '+xd2(lh),level:lh};break;}
   }
-
   for(k=n-2;k>=Math.max(n-3,10);k--){
     var lvl=null;
     if(c5[k].c>c5[k].o){
@@ -741,18 +685,14 @@ function xdAnalyze(inp){
       if(lvl!=null&&c5[k].c<lvl-0.12){items.CISD={on:true,dir:-1,note:'Closed below bullish open '+xd2(lvl),level:lvl};break;}
     }
   }
-
-  var smart=inp.smart||{};
-  var enCount=0,bull=0,bear=0,q,it;
+  var smart=inp.smart||{}, enCount=0,bull=0,bear=0,q,it;
   for(q=0;q<XD_ORDER.length;q++){
     k=XD_ORDER[q]; it=items[k];
     it.armed=!!en[k];
     it.enabled=!!en[k] && !(smart.skipMsnr && k==='MSNR');
     if(it.enabled){enCount++; if(it.on){ if(it.dir>0)bull++; else if(it.dir<0)bear++; }}
   }
-  var passed=Math.max(bull,bear);
-  var dir=bull===bear?0:(bull>bear?1:-1);
-  var score=enCount?Math.round(passed/enCount*100):0;
+  var passed=Math.max(bull,bear), dir=bull===bear?0:(bull>bear?1:-1), score=enCount?Math.round(passed/enCount*100):0;
   var side='NO_TRADE',reason='ok',filt=null;
   if(enCount===0)reason='no_filters';
   else if(passed<(inp.threshold||4)||dir===0)reason='below_threshold';
@@ -764,40 +704,25 @@ function xdAnalyze(inp){
   var entry=null,sl=null,tp1=null,tp2=null,tp3=null,rr=null,invalidation=null,risk=null,stopMode='swing',atr=atr14Of(c5);
   if(side!=='NO_TRADE'){
     entry=px;
-    if(smart.atrStop&&atr>0){
-      var Ra=Math.max(0.6,Math.min(60,atr*1.5));
-      sl=side==='BUY'?entry-Ra:entry+Ra; risk=Ra; stopMode='ATR 1.5×';
-    } else if(side==='BUY'){
-      var swingLo=Math.min(prev.l,prev2.l,c5[n-4].l)-0.5;
-      sl=Math.min(swingLo,entry-0.9); risk=entry-sl;
-    } else {
-      var swingHi=Math.max(prev.h,prev2.h,c5[n-4].h)+0.5;
-      sl=Math.max(swingHi,entry+0.9); risk=sl-entry;
-    }
+    if(smart.atrStop&&atr>0){ var Ra=Math.max(0.6,Math.min(60,atr*1.5)); sl=side==='BUY'?entry-Ra:entry+Ra; risk=Ra; stopMode='ATR 1.5×'; }
+    else if(side==='BUY'){ sl=Math.min(Math.min(prev.l,prev2.l,c5[n-4].l)-0.5,entry-0.9); risk=entry-sl; }
+    else { sl=Math.max(Math.max(prev.h,prev2.h,c5[n-4].h)+0.5,entry+0.9); risk=sl-entry; }
     tp1=side==='BUY'?entry+risk:entry-risk;
     tp2=side==='BUY'?entry+risk*2:entry-risk*2;
     tp3=side==='BUY'?entry+risk*3:entry-risk*3;
     rr='1:2';
     invalidation=tf+' close '+(side==='BUY'?'below':'above')+' '+xd2(sl);
   }
-
   var macroBias='FLAT',mc=inp.cMacro||[];
-  if(mc.length>25){
-    var me=emaOf(mc.map(function(x){return x.c;}),20);
-    var diff=mc[mc.length-1].c-me[me.length-1];
-    macroBias=diff>0.4?'BULL':(diff<-0.4?'BEAR':'FLAT');
-  }
-  var grade='';
-  if(side!=='NO_TRADE') grade=passed>=6?'STRONG':(passed>=5?'GOOD':'MODERATE');
-
-  return {ready:true,side:side,reason:reason,dir:dir,passed:passed,bull:bull,bear:bear,enabledCount:enCount,score:score,grade:grade,
+  if(mc.length>25){ var me=emaOf(mc.map(function(x){return x.c;}),20); var diff=mc[mc.length-1].c-me[me.length-1]; macroBias=diff>0.4?'BULL':(diff<-0.4?'BEAR':'FLAT'); }
+  return {ready:true,side:side,reason:reason,dir:dir,passed:passed,bull:bull,bear:bear,enabledCount:enCount,score:score,
+    grade:side!=='NO_TRADE'?(passed>=6?'STRONG':(passed>=5?'GOOD':'MODERATE')):'',
     price:px,entry:entry?xr(entry,3):null,sl:sl?xr(sl,2):null,tp1:tp1?xr(tp1,2):null,tp2:tp2?xr(tp2,2):null,tp3:tp3?xr(tp3,2):null,
     risk:risk?xr(risk,2):null,rr:rr,invalidation:invalidation,macroBias:macroBias,items:items,
     stopMode:stopMode,atr:atr?xr(atr,2):null,filt:filt,skipMsnr:!!smart.skipMsnr};
 }
-/*__XD_ENGINE_END__*/
 
-/* ================= UI ================= */
+/* ================= UI + Worker Proxy ================= */
 (function(){
 'use strict';
 var $=function(s,el){return (el||document).querySelector(s)};
@@ -811,7 +736,6 @@ var iso7=function(ts){var d=g7(ts);return d.getUTCFullYear()+'-'+pad(d.getUTCMon
 var esc=function(s){ return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]}); };
 var NEWS=[['09:30','CN · Caixin Manufacturing PMI'],['14:00','EU · German ZEW sentiment'],['17:30','UK · BoE speakers'],['20:30','US · Core PCE'],['22:00','US · Consumer Confidence']];
 
-/* Worker integration */
 var DEFAULT_WORKER_BASE='https://ai.xingxuongg168.workers.dev';
 var TV_SYMBOL='OANDA:XAUUSD';
 var TV_TFS=['5','15','60','240'];
@@ -825,15 +749,28 @@ var TFCFG={
 var KEYS=['M5','M15','H1'];
 var BUCKET={M5:300000,M15:900000,H1:3600000};
 var BARS={M5:{okx:'5m',gate:'5m',cb:300},M15:{okx:'15m',gate:'15m',cb:900},H1:{okx:'1H',gate:'1h',cb:3600}};
-var SYSPROMPT='You are an ICT / SMC signal analyst for XAUUSD (gold). You receive a 7-point formula computed on real 5m, 15m and H1 gold candles aligned to the live TradingView spot price, plus TradingView indicator context. The formula: ICT = fair value gap holding near price; MSNR = price testing a major 40-bar support/resistance zone; SMC = break of structure; CRT = range sweep with a close back inside; SMT = gold vs PAXG divergence at a swing extreme; LIQ = liquidity sweep; CISD = delivery shift (close through the open of the last opposing candle). Follow the formula: a BUY or SELL needs at least 4 of the 7 checks aligned on the same side, and you must not invent checks that are off. Use the TradingView context (EMA20/50/200, RSI, MACD, ADX) only as supporting evidence. Reply with strict JSON and nothing else: {"signal":"BUY"|"SELL"|"NO_TRADE","confidence":0-100,"reasoning":"max 90 words, plain English, name the checks that aligned and the ones missing","entry":number,"stopLoss":number,"tp1":number,"tp2":number}. Levels: entry = current price; stopLoss beyond the nearest swing (about 1x the recent 5m range) on the wrong side of entry; tp1 at least 1x risk, tp2 at least 2x risk; if NO_TRADE set entry, stopLoss, tp1 and tp2 to null.';
-var DEFAULT_MODEL={openai:'gpt-4o-mini',openrouter:'google/gemini-2.5-flash',gemini:'gemini-2.5-flash',custom:''};
+var SYSPROMPT='You are an ICT / SMC signal analyst for XAUUSD (gold). Reply with strict JSON: {"signal":"BUY"|"SELL"|"NO_TRADE","confidence":0-100,"reasoning":"max 90 words","entry":number,"stopLoss":number,"tp1":number,"tp2":number}.';
+var DEFAULT_MODEL={openai:'gpt-4o-mini',openrouter:'google/gemini-2.5-flash',gemini:'gemini-3.5-flash',custom:''};
 
 var STORE={
   get:function(k,fb){ try{var v=localStorage.getItem(k); return v==null?fb:JSON.parse(v);}catch(e){return fb;} },
   set:function(k,v){ try{localStorage.setItem(k,JSON.stringify(v));}catch(e){} }
 };
-var WORKER_BASE=STORE.get('xaudesk.worker',DEFAULT_WORKER_BASE)||DEFAULT_WORKER_BASE;
+var WORKER_BASE=(STORE.get('xaudesk.worker',DEFAULT_WORKER_BASE)||DEFAULT_WORKER_BASE).replace(/\/+$/,'');
 
+function cleanKey(v){
+  return String(v==null?'':v)
+    .replace(/[\u200B-\u200D\u2060\uFEFF]/g,'')
+    .replace(/^[\s'"\u201C\u201D\u2018\u2019]+|[\s'"\u201C\u201D\u2018\u2019]+$/g,'')
+    .replace(/^Bearer\s+/i,'')
+    .replace(/\s+/g,'');
+}
+function providerKey(p){ return cleanKey(STORE.get('xaudesk.llm.key.'+p,'')||''); }
+function saveProviderKey(p,k){ STORE.set('xaudesk.llm.key.'+p,cleanKey(k)); }
+function providerModel(p){ return String(STORE.get('xaudesk.llm.model.'+p,DEFAULT_MODEL[p]||'')||'').trim(); }
+function saveProviderModel(p,m){ STORE.set('xaudesk.llm.model.'+p,String(m||'').trim()); }
+
+var initProv=STORE.get('xaudesk.llm.provider','gemini');
 var S={
   tf:'M5', tv:null, tvAt:0, tvErr:null, tvPrice:0, xag:null, htf:0,
   smart:(function(){ var d=STORE.get('xaudesk.smart',null)||{}; return {htf:d.htf!==false,skipMsnr:d.skipMsnr!==false,atrStop:d.atrStop!==false,session:d.session!==false}; })(),
@@ -842,11 +779,24 @@ var S={
   threshold:4, newsGate:true, autoWatch:false, sound:true,
   log:STORE.get('xaudesk.log',[]).filter(function(r){return r.side==='BUY'||r.side==='SELL';}),
   scanning:false, scanStep:-1, view:'chart', lastBar:null, ohlcVerified:false,
-  llm:{provider:STORE.get('xaudesk.llm.provider','off'),model:STORE.get('xaudesk.llm.model',''),key:STORE.get('xaudesk.llm.key',''),base:STORE.get('xaudesk.llm.base','')},
+  llm:{
+    provider:initProv,
+    model:providerModel(initProv),
+    key:providerKey(initProv),
+    base:STORE.get('xaudesk.llm.base','')
+  },
   llmResult:null, llmBusy:false, llmNote:null
 };
 
-/* ---------- network (Worker first + direct fallback) ---------- */
+(function(){
+  var v=STORE.get('xaudesk.ai.build','');
+  if(v==='gemini-3.5-flash-3') return;
+  if(!S.llm.provider) S.llm.provider='gemini';
+  if(!providerModel('gemini')) saveProviderModel('gemini','gemini-3.5-flash');
+  if(S.llm.provider==='gemini') S.llm.model=providerModel('gemini');
+  STORE.set('xaudesk.ai.build','gemini-3.5-flash-3');
+})();
+
 function getJSON(url,ms,fallbackUrl){
   var ctl=new AbortController(), to=setTimeout(function(){ctl.abort()},ms||8000);
   return fetch(url,{signal:ctl.signal,cache:'no-store'}).then(function(r){
@@ -863,12 +813,8 @@ function tvFields(){
   for(i=0;i<TV_TFS.length;i++){ for(j=0;j<TV_PER.length;j++) f.push(TV_PER[j]+'|'+TV_TFS[i]); }
   return f.join(',');
 }
-function tvUrlFor(sym,fields){
-  return WORKER_BASE+'/tv?symbol='+encodeURIComponent(sym)+'&fields='+encodeURIComponent(fields);
-}
-function tvDirectFor(sym,fields){
-  return 'https://scanner.tradingview.com/symbol?symbol='+encodeURIComponent(sym)+'&fields='+encodeURIComponent(fields);
-}
+function tvUrlFor(sym,fields){ return WORKER_BASE+'/tv?symbol='+encodeURIComponent(sym)+'&fields='+encodeURIComponent(fields); }
+function tvDirectFor(sym,fields){ return 'https://scanner.tradingview.com/symbol?symbol='+encodeURIComponent(sym)+'&fields='+encodeURIComponent(fields); }
 function tvVal(tf,name){ if(!S.tv) return null; var v=S.tv[name+'|'+tf]; return (v==null||!isFinite(v))?null:v; }
 
 function fetchTV(){
@@ -886,67 +832,49 @@ function onTV(d){
   S.tv=d; S.tvAt=Date.now(); S.tvPrice=d.close; S.tvErr=null;
   var bar=String(d.open)+'|'+String(d.high);
   if(S.lastBar===null) S.lastBar=bar;
-  else if(bar!==S.lastBar){
-    S.lastBar=bar; S.ohlcVerified=false;
-    if(S.autoWatch) runScan(true);
-  }
-  pushLiveBar();
-  recompute(); renderAll();
+  else if(bar!==S.lastBar){ S.lastBar=bar; S.ohlcVerified=false; if(S.autoWatch) runScan(true); }
+  pushLiveBar(); recompute(); renderAll();
 }
 function pushLiveBar(){
-  var now=S.tvAt||Date.now(), px=S.tvPrice;
-  if(!isFinite(px)||px<=0) return;
+  var now=S.tvAt||Date.now(), px=S.tvPrice; if(!isFinite(px)||px<=0) return;
   KEYS.forEach(function(key){
     var arr=S.hist[key]; if(!arr||!arr.length) return;
     var b=Math.floor(now/BUCKET[key])*BUCKET[key], last=arr[arr.length-1];
     if(last.t<b){ arr.push({t:b,o:last.c,h:Math.max(last.c,px),l:Math.min(last.c,px),c:px,v:0}); if(arr.length>420)arr.shift(); }
     else { last.c=px; if(px>last.h)last.h=px; if(px<last.l)last.l=px; }
   });
-  KEYS.forEach(function(key){
-    var c=S.cmp[key]; if(!c||!c.length) return;
-    var b=Math.floor(now/BUCKET[key])*BUCKET[key], last=c[c.length-1];
-    if(last.t<b){ c.push({t:b,o:last.c,h:last.c,l:last.c,c:last.c,v:0}); if(c.length>420)c.shift(); }
-    else last.c=last.c;
-  });
 }
-
-/* ---------- candle sources (Worker /candles + direct fallback) ---------- */
 function parseOKX(j){
   if(!j||j.code!=='0'||!j.data||j.data.length<10) throw new Error((j&&j.msg)||'okx empty');
-  return j.data.map(function(r){return {t:+r[0],o:+r[1],h:+r[2],l:+r[3],c:+r[4],v:+r[5],closed:r[8]==='1'};})
-    .sort(function(a,b){return a.t-b.t;}).filter(function(r){return r.closed;});
+  return j.data.map(function(r){return {t:+r[0],o:+r[1],h:+r[2],l:+r[3],c:+r[4],v:+r[5],closed:r[8]==='1'};}).sort(function(a,b){return a.t-b.t;}).filter(function(r){return r.closed;});
 }
 function parseGate(j){
   if(!Array.isArray(j)||j.length<10) throw new Error('gate empty');
-  return j.map(function(r){return {t:+r[0]*1000,o:+r[5],h:+r[3],l:+r[4],c:+r[2],v:+r[6],closed:r[7]==='true'};})
-    .sort(function(a,b){return a.t-b.t;}).filter(function(r){return r.closed;});
+  return j.map(function(r){return {t:+r[0]*1000,o:+r[5],h:+r[3],l:+r[4],c:+r[2],v:+r[6],closed:r[7]==='true'};}).sort(function(a,b){return a.t-b.t;}).filter(function(r){return r.closed;});
 }
 function parseCB(j){
   if(!Array.isArray(j)||j.length<10) throw new Error('coinbase empty');
   var rows=j.map(function(r){return {t:+r[0]*1000,o:+r[3],h:+r[2],l:+r[1],c:+r[4],v:+r[5],closed:true};}).sort(function(a,b){return a.t-b.t;});
-  rows.pop();
-  return rows;
+  rows.pop(); return rows;
 }
 var SOURCES=[
   {id:'OKX',label:'OKX · XAUT/USDT',cmpLabel:'OKX · PAXG/USDT',parse:parseOKX,
    gold:function(k){return WORKER_BASE+'/candles?src=okx&inst=XAUT-USDT&bar='+BARS[k].okx;},
-   goldFallback:function(k){return 'https://www.okx.com/api/v5/market/candles?instId=XAUT-USDT&bar='+BARS[k].okx+'&limit=300';},
+   goldFb:function(k){return 'https://www.okx.com/api/v5/market/candles?instId=XAUT-USDT&bar='+BARS[k].okx+'&limit=300';},
    cmp:function(k){return WORKER_BASE+'/candles?src=okx&inst=PAXG-USDT&bar='+BARS[k].okx;},
-   cmpFallback:function(k){return 'https://www.okx.com/api/v5/market/candles?instId=PAXG-USDT&bar='+BARS[k].okx+'&limit=300';}},
+   cmpFb:function(k){return 'https://www.okx.com/api/v5/market/candles?instId=PAXG-USDT&bar='+BARS[k].okx+'&limit=300';}},
   {id:'Gate',label:'Gate · XAUT/USDT',cmpLabel:'Gate · PAXG/USDT',parse:parseGate,
    gold:function(k){return WORKER_BASE+'/candles?src=gate&inst=XAUT-USDT&bar='+BARS[k].gate;},
-   goldFallback:function(k){return 'https://api.gateio.ws/api/v4/spot/candlesticks?currency_pair=XAUT_USDT&interval='+BARS[k].gate+'&limit=300';},
+   goldFb:function(k){return 'https://api.gateio.ws/api/v4/spot/candlesticks?currency_pair=XAUT_USDT&interval='+BARS[k].gate+'&limit=300';},
    cmp:function(k){return WORKER_BASE+'/candles?src=gate&inst=PAXG-USDT&bar='+BARS[k].gate;},
-   cmpFallback:function(k){return 'https://api.gateio.ws/api/v4/spot/candlesticks?currency_pair=PAXG_USDT&interval='+BARS[k].gate+'&limit=300';}},
+   cmpFb:function(k){return 'https://api.gateio.ws/api/v4/spot/candlesticks?currency_pair=PAXG_USDT&interval='+BARS[k].gate+'&limit=300';}},
   {id:'Coinbase',label:'Coinbase · PAXG/USD',cmpLabel:'',parse:parseCB,
    gold:function(k){return WORKER_BASE+'/candles?src=coinbase&granularity='+BARS[k].cb;},
-   goldFallback:function(k){return 'https://api.exchange.coinbase.com/products/PAXG-USD/candles?granularity='+BARS[k].cb;},
-   cmp:null,cmpFallback:null}
+   goldFb:function(k){return 'https://api.exchange.coinbase.com/products/PAXG-USD/candles?granularity='+BARS[k].cb;},cmp:null}
 ];
 function loadSeries(src){
-  var jobs=KEYS.map(function(k){ return getJSON(src.gold(k),9000,src.goldFallback?src.goldFallback(k):null).then(src.parse); });
-  var cmpJobs=src.cmp?KEYS.map(function(k){ return getJSON(src.cmp(k),9000,src.cmpFallback?src.cmpFallback(k):null).then(src.parse).catch(function(){ return null; }); })
-                      :KEYS.map(function(){ return Promise.resolve(null); });
+  var jobs=KEYS.map(function(k){ return getJSON(src.gold(k),9000,src.goldFb?src.goldFb(k):null).then(src.parse); });
+  var cmpJobs=src.cmp?KEYS.map(function(k){ return getJSON(src.cmp(k),9000,src.cmpFb?src.cmpFb(k):null).then(src.parse).catch(function(){return null;}); }):KEYS.map(function(){return Promise.resolve(null);});
   return Promise.all([Promise.allSettled(jobs),Promise.allSettled(cmpJobs)]).then(function(r){
     var g=r[0], c=r[1], out={}, outC={};
     if(g[0].status!=='fulfilled'||g[0].value.length<60) throw new Error('candles unavailable');
@@ -958,412 +886,173 @@ function loadSeries(src){
   });
 }
 function connectSources(){
-  var prim=SOURCES.filter(function(s){return s.id!=='Coinbase';}).map(function(src){ return loadSeries(src).then(function(data){ return {src:src,data:data}; }); });
-  var primary=Promise.any(prim);
-  primary.catch(function(){});
-  var wait=new Promise(function(res){ setTimeout(function(){ res(null); },6500); });
+  var prim=SOURCES.filter(function(s){return s.id!=='Coinbase';}).map(function(src){return loadSeries(src).then(function(data){return {src:src,data:data};});});
+  var primary=Promise.any(prim); primary.catch(function(){});
+  var wait=new Promise(function(res){setTimeout(function(){res(null);},6500);});
   return Promise.race([primary.catch(function(){return null;}),wait]).then(function(r){
     if(r) return r;
     var cb=SOURCES.filter(function(s){return s.id==='Coinbase';})[0];
-    return loadSeries(cb).then(function(data){ return {src:cb,data:data}; });
-  }).catch(function(){ throw new Error('all candle sources unavailable'); });
+    return loadSeries(cb).then(function(data){return {src:cb,data:data};});
+  });
 }
-function scaleTo(arr,f){ return arr.map(function(k){return {t:k.t,o:k.o*f,h:k.h*f,l:k.l*f,c:k.c*f,v:k.v};}); }
 function installCandles(src,data){
-  var px=S.tvPrice || data.gold.M5[data.gold.M5.length-1].c;
+  var px=S.tvPrice||data.gold.M5[data.gold.M5.length-1].c;
   S.candleSrc=src.label; S.candleCmp=src.cmpLabel||''; S.candleAt=Date.now(); S.candleState='ok';
   KEYS.forEach(function(k){
     if(!data.gold[k]) return;
-    var g=data.gold[k], lastClose=g[g.length-1].c, factor=px/lastClose;
-    S.hist[k]=scaleTo(g,factor);
-    S.cmp[k]=data.cmp[k]?data.cmp[k]:[];
+    var g=data.gold[k], factor=px/g[g.length-1].c;
+    S.hist[k]=g.map(function(x){return {t:x.t,o:x.o*factor,h:x.h*factor,l:x.l*factor,c:x.c*factor,v:x.v};});
+    S.cmp[k]=data.cmp[k]||[];
   });
-  pushLiveBar();
-  recompute(); renderAll(); renderSettings();
+  pushLiveBar(); recompute(); renderAll(); renderSettings();
   if(S.view==='code') renderCode();
 }
-function refreshCandles(){
-  return connectSources().then(function(r){ installCandles(r.src,r.data); return r; });
-}
-function alignCmp(c5,cArr){
-  if(!cArr||!cArr.length) return [];
-  var map={},i;
-  for(i=0;i<cArr.length;i++) map[cArr[i].t]=cArr[i];
-  return c5.map(function(k){ return map[k.t]||null; });
-}
-
-/* ---------- analysis ---------- */
-function h1Trend(){
-  var h=S.hist.H1||[];
-  if(h.length>=55){ var e=emaOf(h.map(function(x){return x.c;}),50); var d=h[h.length-1].c-e[e.length-1]; return d>0.02?1:(d<-0.02?-1:0); }
-  var e50=tvVal('60','EMA50'); if(e50!=null&&S.tvPrice) return S.tvPrice>e50?1:-1;
-  return 0;
-}
+function refreshCandles(){ return connectSources().then(function(r){ installCandles(r.src,r.data); return r; }); }
+function alignCmp(c5,cArr){ if(!cArr||!cArr.length) return []; var map={}; cArr.forEach(function(x){map[x.t]=x;}); return c5.map(function(k){return map[k.t]||null;}); }
+function h1Trend(){ var h=S.hist.H1||[]; if(h.length>=55){ var e=emaOf(h.map(function(x){return x.c;}),50); var d=h[h.length-1].c-e[e.length-1]; return d>0.02?1:(d<-0.02?-1:0); } var e50=tvVal('60','EMA50'); return (e50!=null&&S.tvPrice)?(S.tvPrice>e50?1:-1):0; }
 function sessionOkNow(){ var h=new Date().getUTCHours(); return h>=7&&h<16; }
 function smartAny(){ return !!(S.smart.htf||S.smart.skipMsnr||S.smart.atrStop||S.smart.session); }
-function recompute(){
-  var cfg=TFCFG[S.tf], c=S.hist[cfg.key]||[], m=S.hist[cfg.macroKey]||[];
-  S.news=newsState();
-  S.htf=h1Trend();
-  var common={tf:S.tf,macro:cfg.macroLabel,enabled:S.armed,threshold:S.threshold,smart:S.smart,htfTrend:S.htf,sessionOk:sessionOkNow()};
-  if(c.length<45||!S.tvPrice){
-    S.live={ready:false,side:'NO_TRADE',reason:c.length<45?'no_candles':'warming_up',dir:0,passed:0,enabledCount:0,bull:0,bear:0,score:0,price:S.tvPrice||null,entry:null,sl:null,tp1:null,tp2:null,tp3:null,risk:null,rr:null,invalidation:null,macroBias:'FLAT',items:null,stopMode:null,atr:null,filt:null};
-    return;
-  }
-  S.live=xdAnalyze({c5:c,d5:alignCmp(c,S.cmp[cfg.key]),cMacro:m,newsBlocked:S.newsGate&&S.news.blocked,
-                  tf:common.tf,macro:common.macro,enabled:common.enabled,threshold:common.threshold,smart:common.smart,htfTrend:common.htfTrend,sessionOk:common.sessionOk});
-}
 function newsState(){
   var now=Date.now(),d=g7(now),dayStart=Date.UTC(d.getUTCFullYear(),d.getUTCMonth(),d.getUTCDate())-7*3600e3;
-  var evs=NEWS.map(function(e){var p=e[0].split(':'),h=+p[0],m=+p[1];return {t:dayStart+h*3600e3+m*60000,name:e[1]}});
-  var blocked=null,next=null,i;
-  for(i=0;i<evs.length;i++){
-    var e=evs[i];
-    if(now>=e.t-15*60000&&now<=e.t+30*60000) blocked=e;
-    if(e.t>now&&(!next||e.t<next.t)) next=e;
-  }
+  var evs=NEWS.map(function(e){var p=e[0].split(':');return {t:dayStart+(+p[0])*3600e3+(+p[1])*60000,name:e[1]};});
+  var blocked=null,next=null;
+  evs.forEach(function(e){ if(now>=e.t-15*60000&&now<=e.t+30*60000) blocked=e; if(e.t>now&&(!next||e.t<next.t)) next=e; });
   var nextAt=next?next.t:evs[0].t+86400000, nextName=next?next.name:evs[0].name+' (tomorrow)';
   var mins=Math.max(0,Math.round((nextAt-now)/60000));
-  var durTxt=mins<60?mins+'m':Math.floor(mins/60)+'h '+pad(mins%60)+'m';
-  return {blocked:!!blocked, blockedName:blocked?blocked.name:null, nextAt:nextAt, nextName:nextName,
-          nextLabel:'Sample schedule · Next: '+nextName+' · '+hm(nextAt)+' (in '+durTxt+')'};
+  return {blocked:!!blocked,blockedName:blocked?blocked.name:null,nextLabel:'Sample schedule · Next: '+nextName+' · '+hm(nextAt)+' (in '+(mins<60?mins+'m':Math.floor(mins/60)+'h '+pad(mins%60)+'m')+')'};
+}
+function recompute(){
+  var cfg=TFCFG[S.tf], c=S.hist[cfg.key]||[], m=S.hist[cfg.macroKey]||[];
+  S.news=newsState(); S.htf=h1Trend();
+  if(c.length<45||!S.tvPrice){ S.live={ready:false,side:'NO_TRADE',reason:'no_candles',dir:0,passed:0,enabledCount:0,score:0,price:S.tvPrice||null,items:null}; return; }
+  S.live=xdAnalyze({c5:c,d5:alignCmp(c,S.cmp[cfg.key]),cMacro:m,newsBlocked:S.newsGate&&S.news.blocked,tf:S.tf,enabled:S.armed,threshold:S.threshold,smart:S.smart,htfTrend:S.htf,sessionOk:sessionOkNow()});
 }
 
-/* ---------- TradingView widget ---------- */
 function mountTV(iv){
-  var host=$('#tvHost');
-  host.innerHTML='<div class="tradingview-widget-container__widget" style="height:100%;width:100%"></div>';
+  var host=$('#tvHost'); host.innerHTML='<div class="tradingview-widget-container__widget" style="height:100%;width:100%"></div>';
   var s=document.createElement('script'), narrow=window.innerWidth<760;
-  s.type='text/javascript';
-  s.src='https://s3.tradingview.com/external-embedding/embed-widget-advanced-chart.js';
-  s.async=true;
-  var cfg={symbol:TV_SYMBOL,interval:String(iv),timezone:'Asia/Bangkok',theme:'dark',style:'1',locale:'en',
-    backgroundColor:'rgba(10,19,40,1)',gridColor:'rgba(122,152,218,0.08)',hide_side_toolbar:narrow,allow_symbol_change:false,calendar:false,
-    support_host:'https://www.tradingview.com'};
-  if(narrow){ cfg.autosize=false; cfg.width=Math.max(300,Math.round(($('#tvWrap').clientWidth||360))); cfg.height=380; }
-  else cfg.autosize=true;
-  s.textContent=JSON.stringify(cfg);
-  host.appendChild(s);
-  watchTV();
+  s.type='text/javascript'; s.src='https://s3.tradingview.com/external-embedding/embed-widget-advanced-chart.js'; s.async=true;
+  var cfg={symbol:TV_SYMBOL,interval:String(iv),timezone:'Asia/Bangkok',theme:'dark',style:'1',locale:'en',backgroundColor:'rgba(10,19,40,1)',gridColor:'rgba(122,152,218,0.08)',hide_side_toolbar:narrow,allow_symbol_change:false,calendar:false,support_host:'https://www.tradingview.com'};
+  if(narrow){ cfg.autosize=false; cfg.width=Math.max(300,Math.round(($('#tvWrap').clientWidth||360))); cfg.height=380; } else cfg.autosize=true;
+  s.textContent=JSON.stringify(cfg); host.appendChild(s); watchTV();
 }
-function watchTV(){
-  clearTimeout(watchTV.t);
-  var t0=Date.now();
-  (function chk(){
-    if($('#tvHost iframe')){ $('#tvFallback').hidden=true; return; }
-    if(Date.now()-t0>9000){ $('#tvFallback').hidden=false; return; }
-    watchTV.t=setTimeout(chk,500);
-  })();
-}
-
-/* ---------- dial ---------- */
+function watchTV(){ clearTimeout(watchTV.t); var t0=Date.now(); (function chk(){ if($('#tvHost iframe')){ $('#tvFallback').hidden=true; return; } if(Date.now()-t0>9000){ $('#tvFallback').hidden=false; return; } watchTV.t=setTimeout(chk,500); })(); }
 function polar(cx,cy,r,deg){ var a=(deg-90)*Math.PI/180; return [cx+Math.cos(a)*r, cy+Math.sin(a)*r]; }
-function buildDial(){
-  var g=$('#dialSegs'), seg=360/7, gap=10, i, p0, p1, el;
-  for(i=0;i<7;i++){
-    p0=polar(110,110,88,i*seg+gap/2); p1=polar(110,110,88,(i+1)*seg-gap/2);
-    el=document.createElementNS('http://www.w3.org/2000/svg','path');
-    el.setAttribute('d','M'+p0[0].toFixed(2)+' '+p0[1].toFixed(2)+' A88 88 0 0 1 '+p1[0].toFixed(2)+' '+p1[1].toFixed(2));
-    el.setAttribute('class','seg');
-    el.style.setProperty('--c',XD_META[XD_ORDER[i]].color);
-    el.dataset.k=XD_ORDER[i];
-    g.appendChild(el);
-  }
-}
+function buildDial(){ var g=$('#dialSegs'), seg=360/7, gap=10; for(var i=0;i<7;i++){ var p0=polar(110,110,88,i*seg+gap/2), p1=polar(110,110,88,(i+1)*seg-gap/2); var el=document.createElementNS('http://www.w3.org/2000/svg','path'); el.setAttribute('d','M'+p0[0].toFixed(2)+' '+p0[1].toFixed(2)+' A88 88 0 0 1 '+p1[0].toFixed(2)+' '+p1[1].toFixed(2)); el.setAttribute('class','seg'); el.style.setProperty('--c',XD_META[XD_ORDER[i]].color); g.appendChild(el); } }
 var critRows={};
-function buildCritRows(){
-  var ul=$('#critList');
-  XD_ORDER.forEach(function(k){
-    var li=document.createElement('li');
-    li.innerHTML='<button class="crit-row" type="button" aria-pressed="false" data-k="'+k+'" style="--c:'+XD_META[k].color+'">'+
-      '<span class="crit-code">'+k+'</span><span class="crit-name">'+XD_META[k].name+'</span>'+
-      '<span class="crit-state">OFF</span><span class="sw" aria-hidden="true"></span></button>';
-    ul.appendChild(li);
-    critRows[k]=li.firstChild;
-  });
-  ul.addEventListener('click',function(ev){
-    var btn=ev.target.closest('.crit-row'); if(!btn) return;
-    var k=btn.dataset.k;
-    S.armed[k]=!S.armed[k];
-    afterChecksChanged();
-  });
-}
-function armedCount(){ return XD_ORDER.filter(function(k){return S.armed[k]}).length; }
-function armAll(on){ XD_ORDER.forEach(function(k){ S.armed[k]=!!on; }); }
-function afterChecksChanged(){ recompute(); if(armedCount()===0) S.ohlcVerified=false; renderAll(); if(S.view==='code') renderCode(); }
+function buildCritRows(){ var ul=$('#critList'); XD_ORDER.forEach(function(k){ var li=document.createElement('li'); li.innerHTML='<button class="crit-row" type="button" aria-pressed="false" data-k="'+k+'" style="--c:'+XD_META[k].color+'"><span class="crit-code">'+k+'</span><span class="crit-name">'+XD_META[k].name+'</span><span class="crit-state">OFF</span><span class="sw" aria-hidden="true"></span></button>'; ul.appendChild(li); critRows[k]=li.firstChild; }); ul.addEventListener('click',function(ev){ var b=ev.target.closest('.crit-row'); if(!b)return; S.armed[b.dataset.k]=!S.armed[b.dataset.k]; recompute(); renderAll(); }); }
+function armedCount(){ return XD_ORDER.filter(function(k){return S.armed[k];}).length; }
+function armAll(on){ XD_ORDER.forEach(function(k){S.armed[k]=!!on;}); }
 
-function renderDial(){
-  var lv=S.live; if(!lv) return;
-  var segs=$$('#dialSegs .seg'), i, k, lit, it;
-  for(i=0;i<segs.length;i++){
-    k=XD_ORDER[i]; it=lv.items&&lv.items[k];
-    lit=S.scanning?(i<=S.scanStep):!!(S.armed[k]&&it&&it.on&&it.enabled!==false);
-    segs[i].classList.toggle('on',!!lit);
-  }
-  var en=lv.enabledCount||0;
-  $('#dialPct').textContent=(en?lv.score:0)+'%';
-  $('#dialCount').textContent=(en?lv.passed:0)+'/'+(en||7);
-  var biasEl=$('#dialBias');
-  if(S.scanning){ biasEl.textContent='SCANNING'; biasEl.dataset.tone='flat'; }
-  else if(S.llmBusy){ biasEl.textContent='AI ANALYZING'; biasEl.dataset.tone='flat'; }
-  else if(lv.reason==='no_candles'||lv.reason==='warming_up'){ biasEl.textContent='WAITING FOR CANDLES'; biasEl.dataset.tone='off'; }
-  else if(lv.reason==='htf_filter'||lv.reason==='session_filter'){ biasEl.textContent=(lv.reason==='htf_filter'?'H1 TREND BLOCKS IT':'SESSION CLOSED'); biasEl.dataset.tone='off'; }
-  else if(!en){ biasEl.textContent='CHECKS OFF'; biasEl.dataset.tone='off'; }
-  else if(lv.dir>0){ biasEl.textContent='BULLISH · '+lv.bull+' ON'; biasEl.dataset.tone='bull'; }
-  else if(lv.dir<0){ biasEl.textContent='BEARISH · '+lv.bear+' ON'; biasEl.dataset.tone='bear'; }
-  else { biasEl.textContent='NO MAJORITY'; biasEl.dataset.tone='flat'; }
-  $('#dialSub').textContent=(S.scanning?'SCANNING · ':(S.llmBusy?'AI · ':'LIVE · '))+S.tf;
-
-  XD_ORDER.forEach(function(k2){
-    var row=critRows[k2], it2=lv.items?lv.items[k2]:null, armed=!!S.armed[k2], on=armed&&it2&&it2.on;
-    row.classList.toggle('armed',armed);
-    row.classList.toggle('on',!!on);
-    row.setAttribute('aria-pressed',armed?'true':'false');
-    row.querySelector('.crit-state').textContent=!armed?'OFF':((k2==='MSNR'&&S.smart.skipMsnr)?'SKIP':(on?(it2.dir>0?'BULL':'BEAR'):'–'));
-    row.title=it2?it2.note:'';
-  });
-}
-
-/* ---------- verdict helpers ---------- */
-function llmLabel(){ var p=S.llm.provider; var nm=p==='openai'?'OpenAI':p==='openrouter'?'OpenRouter':p==='gemini'?'Google Gemini':'Custom'; return nm+' · '+(S.llm.model||DEFAULT_MODEL[p]||'model'); }
+function llmModelName(){ return (S.llm.model||DEFAULT_MODEL[S.llm.provider]||'').trim(); }
+function llmLabel(){ var p=S.llm.provider; var nm=p==='openai'?'OpenAI':p==='openrouter'?'OpenRouter':p==='gemini'?'Google Gemini':'Custom'; return nm+' · '+llmModelName(); }
 function llmOn(){ return S.llm.provider!=='off'; }
+function keyNow(){
+  var p=S.llm.provider, el=$('#llmKey');
+  var k=el&&el.value?cleanKey(el.value):providerKey(p);
+  if(k){ S.llm.key=k; saveProviderKey(p,k); }
+  return k;
+}
+function keyProblem(){
+  var k=keyNow(), p=S.llm.provider;
+  if(!k) return null; // Worker may use env secret fallback
+  if(/[^\x21-\x7E]/.test(k)) return 'Key contains invalid characters.';
+  if(p==='openrouter'&&k.indexOf('AIza')===0) return 'OpenRouter needs an sk-or-v1-… key (not a Gemini AIza… key).';
+  return null;
+}
+
 function activeView(){
   var lv=S.live; if(!lv) return null;
-  var v={signal:lv.side,conf:lv.score,aligned:lv.passed,en:lv.enabledCount,grade:lv.grade||'',reason:lv.reason,dir:lv.dir,
-    entry:lv.entry,sl:lv.sl,tp1:lv.tp1,tp2:lv.tp2,tp3:lv.tp3,rr:lv.rr,invalidation:lv.invalidation,by:'ICT formula engine',llm:false,llmReason:null,risk:lv.risk,stopMode:lv.stopMode,filt:lv.filt};
+  var v={signal:lv.side,conf:lv.score,aligned:lv.passed,en:lv.enabledCount,grade:lv.grade||'',reason:lv.reason,dir:lv.dir,entry:lv.entry,sl:lv.sl,tp1:lv.tp1,tp2:lv.tp2,tp3:lv.tp3,rr:lv.rr,invalidation:lv.invalidation,by:'ICT formula engine',llm:false,llmReason:null,risk:lv.risk,stopMode:lv.stopMode,filt:lv.filt};
   var L=S.llmResult;
   if(L&&llmOn()&&lv.ready){
-    v.llm=true; v.by=llmLabel(); v.llmReason=L.reasoning; v.engineSignal=lv.side; v.engineConf=lv.score;
-    if(L.signal!==lv.side||isFinite(L.confidence)){ v.signal=L.signal; if(L.confidence!=null&&isFinite(L.confidence)) v.conf=Math.round(L.confidence); }
+    v.llm=true; v.by=llmLabel(); v.llmReason=L.reasoning; v.signal=L.signal;
+    if(isFinite(L.confidence)) v.conf=Math.round(L.confidence);
     if(v.signal==='NO_TRADE'){ v.entry=v.sl=v.tp1=v.tp2=v.tp3=null; v.rr=null; v.invalidation=null; }
-    else {
-      var side=v.signal==='BUY'?1:-1, e=(isFinite(L.entry)&&L.entry)?L.entry:lv.entry, sl=L.sl;
-      if(e&&sl&&((side>0&&sl<e)||(side<0&&sl>e))){
-        var R=Math.abs(e-sl);
-        v.entry=e; v.sl=sl;
-        v.tp1=(isFinite(L.tp1)&&L.tp1)?L.tp1:xr(e+side*R,2);
-        v.tp2=(isFinite(L.tp2)&&L.tp2)?L.tp2:xr(e+side*R*2,2);
-        v.tp3=xr(e+side*R*3,2);
-        v.rr='1:'+Math.abs((v.tp2-e)/R).toFixed(1);
-        v.invalidation=S.tf+' close '+(side>0?'below':'above')+' '+fmt(sl,2);
-      } else if(lv.side===v.signal&&lv.entry){ }
-      else { v.entry=v.sl=v.tp1=v.tp2=v.tp3=null; v.rr=null; v.invalidation=null; }
-    }
   }
   return v;
 }
-function tvContextLine(){
-  if(!S.tv) return '';
-  var st=TV_STACKS[S.tf]||TV_STACKS.M5, parts=[],i;
-  for(i=0;i<st.length;i++){
-    var tf=st[i][0], r=tvVal(tf,'RSI'), m=tvVal(tf,'MACD.macd'), s=tvVal(tf,'MACD.signal'), adx=tvVal(tf,'ADX'), rec=tvVal(tf,'Recommend.All'), e20=tvVal(tf,'EMA20'), e50=tvVal(tf,'EMA50');
-    if(r==null&&m==null) continue;
-    var t=TFLAB[tf]+': RSI '+fmt(r,1);
-    if(m!=null&&s!=null) t+=', MACD '+(m>s?'above':'below')+' signal';
-    if(adx!=null) t+=', ADX '+fmt(adx,1)+(adx>=25?' trending':adx>=18?' developing':' weak');
-    if(e20!=null&&e50!=null) t+=', EMA20 '+(e20>e50?'>':'<')+' EMA50';
-    if(rec!=null) t+=', rating '+(rec>0.05?'buy':rec<-0.05?'sell':'neutral');
-    parts.push(t);
-  }
-  return parts.length?'TradingView context — '+parts.join(' · ')+'.':'';
-}
-function engineNarrative(lv){
-  if(!lv||!lv.ready){
-    return '<p>'+(lv&&lv.reason==='no_candles'?'Gold candles are not loaded yet — retrying…':'Waiting for TradingView data…')+'</p>';
-  }
-  var p=[], i, k, it;
-  if(lv.enabledCount===0){ p.push('Checks are off — tap Preset 7P to arm all seven ICT checks.'); }
-  else if(lv.side!=='NO_TRADE'){
-    p.push('<b class="'+(lv.dir>0?'up':'down')+'">'+lv.side+'</b> — '+lv.passed+' of '+lv.enabledCount+' ICT checks aligned '+(lv.dir>0?'bullish':'bearish')+' · AI Confluence '+lv.score+'% ('+lv.grade+').');
-  } else if(lv.reason==='htf_filter'){
-    p.push('<b style="color:#ffd27a">NO_TRADE</b> — '+lv.passed+' of '+lv.enabledCount+' checks agree '+(lv.dir>0?'bullish':'bearish')+', but the <b>H1 trend filter</b> blocks it.');
-  } else if(lv.reason==='session_filter'){
-    p.push('<b style="color:#ffd27a">NO_TRADE</b> — '+lv.passed+' of '+lv.enabledCount+' checks agree '+(lv.dir>0?'bullish':'bearish')+', outside London / New York hours.');
-  } else if(lv.reason==='news_block'){
-    p.push('<b style="color:#ffd27a">NO_TRADE</b> — news gate closed around '+(S.news.blockedName||'high-impact release')+'.');
-  } else if(lv.dir===0){
-    p.push('<b style="color:#ffd27a">NO_TRADE</b> — checks disagree ('+lv.bull+' bullish vs '+lv.bear+' bearish).');
-  } else {
-    var miss=XD_ORDER.filter(function(k2){ var it2=lv.items[k2]; if(S.smart.skipMsnr&&k2==='MSNR') return false; return S.armed[k2]&&!(it2.on&&it2.dir===lv.dir); });
-    p.push('<b style="color:#ffd27a">NO_TRADE</b> — '+lv.passed+' of '+lv.enabledCount+' ICT checks aligned, '+S.threshold+' needed. Missing: '+miss.join(', ')+'.');
-  }
-  if(lv.enabledCount>0){
-    var lines=[];
-    for(i=0;i<XD_ORDER.length;i++){
-      k=XD_ORDER[i]; if(!S.armed[k]) continue; it=lv.items[k];
-      lines.push((it.on?(it.dir===lv.dir||lv.dir===0?(it.dir>0?'▲ ':'▼ '):'• '):'✗ ')+'<b>'+k+'</b> '+(it.on?esc(it.note):'off — '+esc(it.note)));
-    }
-    p.push(lines.join('<br>'));
-  }
-  var tv=tvContextLine(); if(tv) p.push(tv);
-  return p.map(function(t){return '<p>'+t+'</p>'}).join('');
-}
-function renderAi(){
-  var lv=S.live, el=$('#aiSay');
-  if(!lv){ el.innerHTML='<span class="who">AI analysis</span><p>Waiting for TradingView data…</p>'; return; }
-  var v=activeView(), html='';
-  if(S.llmBusy) html+='<div class="ai-llm"><span class="who">AI analyst · '+esc(llmLabel())+'</span><p class="thinking">Reading the 7 ICT checks and the TradingView context…</p></div>';
-  else if(v.llm) html+='<div class="ai-llm"><span class="who">AI analyst · '+esc(llmLabel())+'</span><p>'+esc(v.llmReason||'')+'</p><p class="sub">Engine view: '+lv.side+' · '+lv.score+'% · '+lv.passed+'/'+lv.enabledCount+' checks</p></div>';
-  html+='<div class="ai-eng"><span class="who">'+(v.llm?'Engine analysis':'AI analysis · ICT formula engine')+'</span>'+engineNarrative(lv)+'</div>';
-  if(S.llmNote) html+='<p class="ai-note">'+esc(S.llmNote)+'</p>';
-  el.innerHTML=html;
-  el.classList.toggle('llm',!!(v&&v.llm));
+function renderDial(){
+  var lv=S.live; if(!lv) return;
+  $$('#dialSegs .seg').forEach(function(s,i){ var k=XD_ORDER[i], it=lv.items&&lv.items[k]; s.classList.toggle('on',S.scanning?(i<=S.scanStep):!!(S.armed[k]&&it&&it.on&&it.enabled!==false)); });
+  var en=lv.enabledCount||0; $('#dialPct').textContent=(en?lv.score:0)+'%'; $('#dialCount').textContent=(en?lv.passed:0)+'/'+(en||7);
+  var b=$('#dialBias');
+  if(S.scanning){ b.textContent='SCANNING'; b.dataset.tone='flat'; }
+  else if(S.llmBusy){ b.textContent='AI ANALYZING'; b.dataset.tone='flat'; }
+  else if(!en){ b.textContent='CHECKS OFF'; b.dataset.tone='off'; }
+  else if(lv.dir>0){ b.textContent='BULLISH · '+lv.bull+' ON'; b.dataset.tone='bull'; }
+  else if(lv.dir<0){ b.textContent='BEARISH · '+lv.bear+' ON'; b.dataset.tone='bear'; }
+  else { b.textContent='NO MAJORITY'; b.dataset.tone='flat'; }
+  XD_ORDER.forEach(function(k){ var r=critRows[k], it=lv.items&&lv.items[k], ar=!!S.armed[k], on=ar&&it&&it.on; r.classList.toggle('armed',ar); r.classList.toggle('on',!!on); r.setAttribute('aria-pressed',ar?'true':'false'); r.querySelector('.crit-state').textContent=!ar?'OFF':((k==='MSNR'&&S.smart.skipMsnr)?'SKIP':(on?(it.dir>0?'BULL':'BEAR'):'–')); });
 }
 function renderSignal(){
-  var lv=S.live; if(!lv) return;
-  var v=activeView();
-  var badge=$('#sigBadge');
-  badge.className='badge '+(v.signal==='BUY'?'buy':v.signal==='SELL'?'sell':'no');
-  badge.textContent='• '+v.signal;
-  var cfg=TFCFG[S.tf];
-  $('#sigMeta').textContent='Entry '+S.tf+' / Macro '+cfg.macroLabel+' · HTF/LTF '+(lv.macroBias||'FLAT')+' · TradingView '+TV_SYMBOL+' · GMT+7 '+hms(Date.now());
-  var au=$('#autoState'); au.textContent=S.autoWatch?'ACTIVE':'IDLE'; au.className=S.autoWatch?'active':'';
-  $('#rrVal').textContent=v.rr||'–';
-  $('#sigScore').textContent=(lv.enabledCount?lv.score+'%':'0%');
-  $('#sigAligned').textContent=(lv.passed||0)+'/'+(lv.enabledCount||0);
-  var live=v.signal!=='NO_TRADE'&&v.entry;
-  $('#levels').classList.toggle('live',!!live);
-  $('#lvEntry').textContent=live?fmt(v.entry,2):'–';
-  $('#lvSl').textContent=live?fmt(v.sl,2):'–';
-  $('#lvTp1').textContent=live?fmt(v.tp1,2):'–';
-  $('#lvTp2').textContent=live?fmt(v.tp2,2):'–';
-  $('#lvTp3').textContent=live?fmt(v.tp3,2):'–';
-  $('#invVal').textContent=live&&v.invalidation?v.invalidation:'–';
-  $('#priceVal').textContent=fmt(lv.price||S.tvPrice,3);
-  $('#btnWatch').classList.toggle('on',S.autoWatch);
-  $('#thChip').textContent=S.threshold+' / '+(S.smart.skipMsnr?6:7);
-  renderAi();
-}
-
-/* ---------- ticker / feed / gates ---------- */
-function renderTicker(){
-  var d=S.tv;
-  if(d){
-    $('#pxBig').textContent=fmt(d.close,3);
-    var ch=(d.change_abs!=null?d.change_abs:0), pc=(d.change!=null?d.change:0);
-    var chgEl=$('#pxChg');
-    chgEl.textContent=(ch>=0?'+':'')+fmt(ch,3)+' ('+(pc>=0?'+':'')+pc.toFixed(2)+'%)';
-    chgEl.className=ch>=0?'up':'down';
-  }
-  if(S.xag){
-    $('#xagTop').textContent=fmt(S.xag.close,2);
-    var xi=$('#xagTop').nextElementSibling;
-    if(xi){ xi.textContent=(S.xag.change>=0?'+':'')+S.xag.change.toFixed(2)+'%'; xi.className=S.xag.change>=0?'up':'down'; }
-  }
-  $('#chTfNum').textContent=TFCFG[S.tf].tvNum;
-  $('#clockNow').textContent='GMT+7 '+hms(Date.now());
-  renderFeed();
+  var lv=S.live; if(!lv) return; var v=activeView();
+  $('#sigBadge').className='badge '+(v.signal==='BUY'?'buy':v.signal==='SELL'?'sell':'no'); $('#sigBadge').textContent='• '+v.signal;
+  $('#sigMeta').textContent='Entry '+S.tf+' / Macro '+TFCFG[S.tf].macroLabel+' · HTF/LTF '+(lv.macroBias||'FLAT')+' · TradingView '+TV_SYMBOL+' · GMT+7 '+hms(Date.now());
+  $('#autoState').textContent=S.autoWatch?'ACTIVE':'IDLE'; $('#rrVal').textContent=v.rr||'–'; $('#sigScore').textContent=(lv.enabledCount?lv.score+'%':'0%'); $('#sigAligned').textContent=(lv.passed||0)+'/'+(lv.enabledCount||0);
+  var live=v.signal!=='NO_TRADE'&&v.entry; $('#levels').classList.toggle('live',!!live);
+  $('#lvEntry').textContent=live?fmt(v.entry,2):'–'; $('#lvSl').textContent=live?fmt(v.sl,2):'–'; $('#lvTp1').textContent=live?fmt(v.tp1,2):'–'; $('#lvTp2').textContent=live?fmt(v.tp2,2):'–'; $('#lvTp3').textContent=live?fmt(v.tp3,2):'–';
+  $('#invVal').textContent=live&&v.invalidation?v.invalidation:'–'; $('#priceVal').textContent=fmt(lv.price||S.tvPrice,3); $('#btnWatch').classList.toggle('on',S.autoWatch); $('#thChip').textContent=S.threshold+' / '+(S.smart.skipMsnr?6:7);
+  var ai=$('#aiSay');
+  if(S.llmBusy) ai.innerHTML='<div class="ai-llm"><span class="who">AI analyst · '+esc(llmLabel())+'</span><p class="thinking">Analyzing…</p></div>';
+  else if(v.llm) ai.innerHTML='<div class="ai-llm"><span class="who">AI analyst · '+esc(llmLabel())+'</span><p>'+esc(v.llmReason||'')+'</p></div>'+(S.llmNote?'<p class="ai-note">'+esc(S.llmNote)+'</p>':'');
+  else ai.innerHTML='<span class="who">AI analysis · ICT formula engine</span><p>'+esc(v.signal)+' · '+lv.passed+'/'+lv.enabledCount+' aligned.</p>'+(S.llmNote?'<p class="ai-note">'+esc(S.llmNote)+'</p>':'');
+  ai.classList.toggle('llm',!!v.llm);
 }
 function renderFeed(){
-  var badge=$('#feedBadge'), top=$('#topState');
   var age=S.tvAt?Date.now()-S.tvAt:1e9;
-  if(S.tv&&age<30000){ badge.textContent='TRADINGVIEW · LIVE'; badge.className='live'; top.textContent='TRADINGVIEW LIVE · WORKER CONNECTED'; }
-  else if(S.tv){ badge.textContent='RECONNECTING'; badge.className='warn'; top.textContent='RECONNECTING TO TRADINGVIEW'; }
-  else if(S.tvErr){ badge.textContent='TV DATA BLOCKED'; badge.className='warn'; top.textContent='TRADINGVIEW DATA UNREACHABLE'; }
-  else { badge.textContent='CONNECTING'; badge.className='wait'; top.textContent='CONNECTING TO TRADINGVIEW'; }
-  var pill=$('#feedPill');
-  if(pill){ pill.textContent=S.tv?'TV LIVE':'…'; pill.className='pill '+(S.tv?'ok':'warn'); }
-  var info=$('#feedInfo');
-  if(info){
-    var txt;
-    if(S.tv&&S.candleState==='ok') txt='Worker: '+WORKER_BASE+' · TV '+TV_SYMBOL+' ('+hms(S.tvAt)+') · Candles: '+S.candleSrc+(S.candleCmp?' + '+S.candleCmp:'');
-    else if(S.tv) txt='Worker connected · loading gold candles…';
-    else if(S.tvErr) txt='TV unreachable ('+S.tvErr+') · retrying';
-    else txt='Connecting via Worker…';
-    if(info.textContent!==txt) info.textContent=txt;
-  }
-  var ci=$('#candlePill');
-  if(ci){ ci.textContent=S.candleState==='ok'?S.candleSrc.toUpperCase():'LOADING'; ci.className='pill '+(S.candleState==='ok'?'ok':'warn'); }
+  $('#feedBadge').textContent=(S.tv&&age<30000)?'TRADINGVIEW · LIVE':'CONNECTING'; $('#feedBadge').className=(S.tv&&age<30000)?'live':'wait';
+  $('#topState').textContent=(S.tv&&age<30000)?'TRADINGVIEW LIVE · WORKER CONNECTED':'CONNECTING TO TRADINGVIEW';
+  $('#feedPill').textContent=S.tv?'TV LIVE':'…'; $('#feedPill').className='pill '+(S.tv?'ok':'warn');
+  $('#candlePill').textContent=S.candleState==='ok'?S.candleSrc.toUpperCase():'LOADING'; $('#candlePill').className='pill '+(S.candleState==='ok'?'ok':'warn');
+  $('#feedInfo').textContent='Worker: '+WORKER_BASE+(S.tv?' · TV '+TV_SYMBOL+' ('+hms(S.tvAt)+')':'');
+}
+function renderTicker(){
+  if(S.tv){ $('#pxBig').textContent=fmt(S.tv.close,3); var c=S.tv.change_abs||0,p=S.tv.change||0; $('#pxChg').textContent=(c>=0?'+':'')+fmt(c,3)+' ('+(p>=0?'+':'')+p.toFixed(2)+'%)'; $('#pxChg').className=c>=0?'up':'down'; }
+  if(S.xag){ $('#xagTop').textContent=fmt(S.xag.close,2); }
+  $('#chTfNum').textContent=TFCFG[S.tf].tvNum; $('#clockNow').textContent='GMT+7 '+hms(Date.now()); renderFeed();
 }
 function renderOhlc(){
-  var d=S.tv, el=$('#ohlcRead');
-  if(!d){ el.innerHTML=''; return; }
-  var v=d.volume;
-  var html='<span><i>O</i>'+fmt(d.open,2)+'</span><span><i>H</i>'+fmt(d.high,2)+'</span><span><i>L</i>'+fmt(d.low,2)+'</span><span><i>C</i>'+fmt(d.close,2)+'</span>'+
-    '<span><i>V</i>'+(v!=null?Math.round(v).toLocaleString('en-US'):'–')+'</span><span><i>'+S.tf+' BAR</i>'+hms(S.tvAt)+' GMT+7</span>';
-  if(el.dataset.h!==html){ el.dataset.h=html; el.innerHTML=html; }
+  var d=S.tv, el=$('#ohlcRead'); if(!d){ el.innerHTML=''; return; }
+  el.innerHTML='<span><i>O</i>'+fmt(d.open,2)+'</span><span><i>H</i>'+fmt(d.high,2)+'</span><span><i>L</i>'+fmt(d.low,2)+'</span><span><i>C</i>'+fmt(d.close,2)+'</span>';
 }
 function renderNews(){
-  var n=S.news; if(!n) return;
-  $('#newsNext').textContent=n.nextLabel;
-  var b=$('#newsGateBtn');
-  if(!S.newsGate){ b.textContent='OFF'; b.className='pill'; b.setAttribute('aria-pressed','false'); }
-  else if(n.blocked){ b.textContent='BLOCKED'; b.className='pill warn'; b.setAttribute('aria-pressed','true'); }
-  else { b.textContent='AUTO'; b.className='pill ok'; b.setAttribute('aria-pressed','true'); }
-  var p=$('#ohlcPill');
-  if(!armedCount()){ p.textContent='MANUAL'; p.className='pill'; }
-  else if(S.ohlcVerified){ p.textContent='CHECKED'; p.className='pill ok'; }
-  else { p.textContent='MANUAL'; p.className='pill warn'; }
+  if(!S.news) return; $('#newsNext').textContent=S.news.nextLabel;
+  var b=$('#newsGateBtn'); b.textContent=!S.newsGate?'OFF':(S.news.blocked?'BLOCKED':'AUTO'); b.className='pill '+(!S.newsGate?'':(S.news.blocked?'warn':'ok'));
+  var p=$('#ohlcPill'); p.textContent=S.ohlcVerified?'CHECKED':'MANUAL'; p.className='pill '+(S.ohlcVerified?'ok':'');
 }
 function renderLLM(){
   var p=S.llm.provider;
   if(p!=='off'&&p!=='openai'&&p!=='openrouter'&&p!=='gemini'&&p!=='custom') p=S.llm.provider='off';
   $('#llmProvider').value=p;
-  $('#llmRowModel').hidden=(p==='off');
-  $('#llmRowKey').hidden=(p==='off');
-  $('#llmRowWorker').hidden=false;
-  $('#llmRowBase').hidden=(p!=='custom');
-  $('#llmRowTest').hidden=false;
-  if($('#workerUrl') && document.activeElement!==$('#workerUrl')) $('#workerUrl').value=WORKER_BASE;
-  if(document.activeElement!==$('#llmModel')) { $('#llmModel').value=S.llm.model; $('#llmModel').placeholder=DEFAULT_MODEL[p]||'model id'; }
-  if(document.activeElement!==$('#llmKey')) $('#llmKey').value=S.llm.key||'';
-  $('#llmKey').placeholder=(p==='gemini')?'optional if Worker secret is set (AIza…)':'sk-…';
+  $('#llmRowModel').hidden=(p==='off'); $('#llmRowKey').hidden=(p==='off'); $('#llmRowWorker').hidden=false; $('#llmRowBase').hidden=(p!=='custom'); $('#llmRowTest').hidden=false;
+  if($('#workerUrl')&&document.activeElement!==$('#workerUrl')) $('#workerUrl').value=WORKER_BASE;
+  var savedM=providerModel(p);
+  if(document.activeElement!==$('#llmModel')){ $('#llmModel').value=savedM; $('#llmModel').placeholder=DEFAULT_MODEL[p]||'model id'; }
+  var savedK=providerKey(p);
+  if(document.activeElement!==$('#llmKey')) $('#llmKey').value=savedK;
+  $('#llmKey').placeholder=(p==='gemini')?'AIza… (Gemini 3.5 key)':(p==='openrouter'?'sk-or-v1-…':'sk-…');
+  $('#llmKeyHelp').textContent=(p==='gemini')?'Gemini key (AIza…) · default gemini-3.5-flash':(p==='openrouter'?'OpenRouter key (sk-or-v1-… only, not AIza…)':'Saved separately per provider in this browser.');
   if(document.activeElement!==$('#llmBase')) $('#llmBase').value=S.llm.base;
-  var pill=$('#analystPill'), info=$('#analystInfo');
-  if(p==='off'){ pill.textContent='ENGINE'; pill.className='pill'; info.textContent='Built-in ICT formula engine · '+WORKER_BASE; }
-  else { pill.textContent='AI · '+p.toUpperCase(); pill.className='pill ok'; info.textContent=llmLabel()+' · '+WORKER_BASE; }
+  $('#analystPill').textContent=p==='off'?'ENGINE':'AI · '+p.toUpperCase(); $('#analystPill').className=p==='off'?'pill':'pill ok';
+  $('#analystInfo').textContent=(p==='off'?'Built-in ICT formula engine':llmLabel())+' · '+WORKER_BASE;
   renderFeed();
 }
-function updateAnalystInfo(){ renderLLM(); }
-function renderAll(){
-  renderDial(); renderSignal(); renderTicker(); renderOhlc(); renderNews();
-  if(S.view==='code') renderCode();
+function renderSettings(){
+  $('#setTh').value=S.threshold; $('#setThVal').textContent=S.threshold+' / '+(S.smart.skipMsnr?6:7);
+  $('#setSmart').setAttribute('aria-pressed',smartAny()?'true':'false');
+  $('#setHtf').setAttribute('aria-pressed',S.smart.htf?'true':'false'); $('#setMsnr').setAttribute('aria-pressed',S.smart.skipMsnr?'true':'false');
+  $('#setAtr').setAttribute('aria-pressed',S.smart.atrStop?'true':'false'); $('#setSes').setAttribute('aria-pressed',S.smart.session?'true':'false');
+  $('#setAuto').setAttribute('aria-pressed',S.autoWatch?'true':'false'); $('#setSound').setAttribute('aria-pressed',S.sound?'true':'false'); $('#setNews').setAttribute('aria-pressed',S.newsGate?'true':'false');
+  renderLLM();
 }
+function renderAll(){ renderDial(); renderSignal(); renderTicker(); renderOhlc(); renderNews(); if(S.view==='code') renderCode(); }
 
-/* ---------- LLM analyst via Worker /ai ---------- */
-function llmModelName(){ return S.llm.model||DEFAULT_MODEL[S.llm.provider]||''; }
-function cleanKey(v){
-  return String(v==null?'':v).replace(/[\u200B-\u200D\u2060\uFEFF]/g,'').replace(/^Bearer\s+/i,'').replace(/\s+/g,'');
-}
-function keyNow(){
-  var el=$('#llmKey');
-  if(el&&el.value){ var c=cleanKey(el.value); if(c!==(S.llm.key||'')){ S.llm.key=c; STORE.set('xaudesk.llm.key',S.llm.key); } }
-  return cleanKey(S.llm.key);
-}
-function tvPack(){
-  var o={},st=TV_STACKS[S.tf]||TV_STACKS.M5,i,see={};
-  for(i=0;i<TV_TFS.length;i++) see[TV_TFS[i]]=true;
-  for(i=0;i<st.length;i++) see[st[i][0]]=true;
-  Object.keys(see).forEach(function(tf){
-    var r=tvVal(tf,'RSI'); if(r==null) return;
-    o[TFLAB[tf]||tf]={rsi:xr(r,1),macd:xr(tvVal(tf,'MACD.macd'),2),macdSignal:xr(tvVal(tf,'MACD.signal'),2),ema20:xr(tvVal(tf,'EMA20'),2),ema50:xr(tvVal(tf,'EMA50'),2),ema200:xr(tvVal(tf,'EMA200'),2),stochK:xr(tvVal(tf,'Stoch.K'),1),stochD:xr(tvVal(tf,'Stoch.D'),1),adx:xr(tvVal(tf,'ADX'),1),vwma:xr(tvVal(tf,'VWMA'),2),atr:xr(tvVal(tf,'ATR'),2),rating:xr(tvVal(tf,'Recommend.All'),2)};
-  });
-  return o;
-}
-function llmPayload(lv){
-  var cfg=TFCFG[S.tf], c=S.hist[cfg.key]||[], bars=[], i, s=Math.max(0,c.length-6);
-  for(i=s;i<c.length;i++) bars.push({t:iso7(c[i].t),o:xr(c[i].o,2),h:xr(c[i].h,2),l:xr(c[i].l,2),c:xr(c[i].c,2)});
-  var checks={};
-  XD_ORDER.forEach(function(k){ var it=lv.items[k]; checks[k]={armed:!!S.armed[k],on:!!it.on,lean:it.on?(it.dir>0?'bullish':'bearish'):'none',note:it.note}; });
-  return {symbol:'XAUUSD (chart: TradingView '+TV_SYMBOL+')', timeUtc:new Date().toISOString(), entryTimeframe:S.tf, macroTimeframe:cfg.macroLabel,
-    price:lv.price, macroBias:lv.macroBias, recentBars:bars, checks:checks,
-    engine:{signal:lv.side,confluencePct:lv.score,aligned:lv.passed,of:lv.enabledCount,threshold:S.threshold,bull:lv.bull,bear:lv.bear,
-      levels:lv.entry?{entry:lv.entry,stopLoss:lv.sl,tp1:lv.tp1,tp2:lv.tp2,tp3:lv.tp3,rr:lv.rr}:null},
-    tradingViewContext:tvPack()};
-}
-function parseLLM(text){
-  var m=String(text).match(/\{[\s\S]*\}/); if(!m) throw new Error('reply was not JSON');
-  var o=JSON.parse(m[0]);
-  var sig=String(o.signal||'').toUpperCase(); if(sig==='WAIT') sig='NO_TRADE';
-  if(['BUY','SELL','NO_TRADE'].indexOf(sig)<0) throw new Error('reply had no valid signal');
-  var num=function(v){ if(v==null||v==='') return null; var n=+v; return isFinite(n)?n:null; };
-  return {signal:sig,confidence:num(o.confidence),reasoning:String(o.reasoning||'').slice(0,800),entry:num(o.entry),sl:num(o.stopLoss!=null?o.stopLoss:o.sl),tp1:num(o.tp1),tp2:num(o.tp2)};
-}
 function extractWorkerText(j,provider){
   if(j&&j.error) throw new Error(j.error.message||j.error);
   if(provider==='gemini'){
-    var c=j&&j.candidates&&j.candidates[0], parts=(c&&c.content&&c.content.parts)||[], out='', i;
-    for(i=0;i<parts.length;i++){ if(parts[i]&&parts[i].text&&!parts[i].thought) out+=parts[i].text; }
+    var c=j&&j.candidates&&j.candidates[0], parts=(c&&c.content&&c.content.parts)||[], out='';
+    for(var i=0;i<parts.length;i++){ if(parts[i]&&parts[i].text&&!parts[i].thought) out+=parts[i].text; }
     if(!out) throw new Error('empty Gemini reply');
     return out;
   }
@@ -1372,250 +1061,100 @@ function extractWorkerText(j,provider){
   return content;
 }
 function callLLM(lv){
-  var model=llmModelName(), user='7-point ICT data:\n'+JSON.stringify(llmPayload(lv));
+  var p=S.llm.provider, k=keyNow(), model=llmModelName(), bad=keyProblem();
+  if(bad) return Promise.reject(new Error(bad));
   return fetch(WORKER_BASE+'/ai',{
-    method:'POST',
-    headers:{'Content-Type':'application/json'},
-    body:JSON.stringify({
-      provider:S.llm.provider,
-      model:model,
-      apiKey:keyNow()||undefined,
-      baseUrl:S.llm.base||undefined,
-      system:SYSPROMPT,
-      user:user,
-      jsonMode:S.llm.provider==='gemini',
-      maxTokens:1400
-    })
-  }).then(function(r){
-    return r.text().then(function(t){
-      var j=null; try{j=JSON.parse(t)}catch(e){}
-      if(!r.ok) throw new Error((j&&j.error&&(j.error.message||j.error))||('HTTP '+r.status));
-      return parseLLM(extractWorkerText(j,S.llm.provider));
-    });
-  });
+    method:'POST', headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({provider:p,model:model,apiKey:k||undefined,baseUrl:S.llm.base||undefined,system:SYSPROMPT,user:JSON.stringify({symbol:'XAUUSD',tf:S.tf,price:lv.price,side:lv.side,score:lv.score,items:lv.items}),jsonMode:p==='gemini',maxTokens:1200})
+  }).then(function(r){ return r.text().then(function(t){ var j=null; try{j=JSON.parse(t)}catch(e){} if(!r.ok) throw new Error((j&&j.error&&(j.error.message||j.error))||('HTTP '+r.status)); var m=extractWorkerText(j,p).match(/\{[\s\S]*\}/); return m?JSON.parse(m[0]):{signal:'NO_TRADE',reasoning:extractWorkerText(j,p)}; }); });
 }
 function testAI(){
-  var info=$('#llmTestInfo'), model=llmModelName();
-  if(S.llm.provider==='off'){
+  var info=$('#llmTestInfo'), p=S.llm.provider, model=llmModelName(), k=keyNow(), bad=keyProblem();
+  if(p==='off'){
     info.textContent='Testing Worker connection ('+WORKER_BASE+')…';
-    fetch(WORKER_BASE+'/',{cache:'no-store'}).then(function(r){
-      return r.text().then(function(t){
-        if(!r.ok) throw new Error('HTTP '+r.status);
-        info.textContent='Worker connected ('+WORKER_BASE+') · AI analyst is Off.';
-        toast('Worker connection OK');
-      });
-    }).catch(function(e){ info.textContent='Failed: '+e.message; toast('Worker failed: '+e.message); });
+    fetch(WORKER_BASE+'/',{cache:'no-store'}).then(function(r){ if(!r.ok) throw new Error('HTTP '+r.status); info.textContent='Worker connected ('+WORKER_BASE+') · AI analyst is Off.'; toast('Worker connection OK'); }).catch(function(e){ info.textContent='Failed: '+e.message; });
     return;
   }
-  info.textContent='Testing AI connection via '+WORKER_BASE+' ('+S.llm.provider+' · '+model+')…';
+  if(bad){ info.textContent='Failed: '+bad; toast(bad); return; }
+  info.textContent='Testing '+p+' · '+model+' via '+WORKER_BASE+'…';
   fetch(WORKER_BASE+'/ai',{
-    method:'POST',
-    headers:{'Content-Type':'application/json'},
-    body:JSON.stringify({provider:S.llm.provider,model:model,apiKey:keyNow()||undefined,baseUrl:S.llm.base||undefined,user:'Reply with the single word: ok',maxTokens:32})
+    method:'POST', headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({provider:p,model:model,apiKey:k||undefined,baseUrl:S.llm.base||undefined,user:'Reply with the single word: ok',maxTokens:32})
   }).then(function(r){
     return r.text().then(function(t){
       var j=null; try{j=JSON.parse(t)}catch(e){}
       if(!r.ok) throw new Error((j&&j.error&&(j.error.message||j.error))||('HTTP '+r.status));
-      var txt=String(extractWorkerText(j,S.llm.provider)).trim().slice(0,24);
-      info.textContent='AI connection OK — answered “'+txt+'” via '+WORKER_BASE+'.';
-      toast('AI connection OK');
+      var txt=String(extractWorkerText(j,p)).trim().slice(0,24);
+      info.textContent='AI connection OK — answered “'+txt+'” ('+model+').'; toast('AI connection OK');
     });
-  }).catch(function(e){ info.textContent='Failed: '+e.message; toast('AI connection failed: '+e.message); });
+  }).catch(function(e){ info.textContent='Failed: '+e.message; toast('AI connection failed'); });
 }
 
-/* ---------- scan ---------- */
+function pushLog(v,src){
+  var rec={id:'sig-'+Date.now().toString(36),ts:Date.now(),time:hm(Date.now()),date:iso7(Date.now()).slice(0,10),tf:S.tf,side:v.signal,conf:v.conf,aligned:v.aligned,en:v.en,entry:v.entry,sl:v.sl,tp1:v.tp1,tp2:v.tp2,tp3:v.tp3,rr:v.rr,src:src,by:v.by};
+  S.log.unshift(rec); if(S.log.length>80) S.log.length=80; STORE.set('xaudesk.log',S.log); renderSignals();
+}
 function runScan(auto){
   if(S.scanning) return;
-  if(armedCount()===0){ if(!auto){ toast('Arm checks first — tap Preset 7P'); flash($('#btnPreset')); } return; }
-  if(!S.live||!S.live.ready){ if(!auto) toast('Loading candles/price — retrying'); fetchTV().catch(function(){}); return; }
-  S.scanning=true; S.scanStep=-1; S.llmResult=null; S.llmNote=null; S.llmBusy=false;
+  if(armedCount()===0){ if(!auto) toast('Arm checks first — tap Preset 7P'); return; }
+  if(!S.live||!S.live.ready){ if(!auto) toast('Warming up candles…'); return; }
+  S.scanning=true; S.scanStep=-1; S.llmResult=null; S.llmNote=null;
   var btn=$('#btnScan'); btn.classList.add('scanning'); btn.querySelector('span').textContent='Scanning';
-  var step=0; renderAll();
-  var iv=setInterval(function(){
-    S.scanStep=step; step++;
-    if(step>7){ clearInterval(iv); finish(); }
-    renderDial();
-  },150);
-  function finish(){
-    S.scanning=false; S.scanStep=-1; renderDial();
-    fetchTV().catch(function(){}).then(function(){
-      if(S.candleState!=='ok') refreshCandles().catch(function(){});
-      recompute();
-      var lv=S.live;
-      if(llmOn()&&llmModelName()){
-        S.llmBusy=true; renderSignal();
-        callLLM(lv).then(function(res){ S.llmBusy=false; S.llmResult=res; S.llmNote=null; afterScan(auto,btn,lv); },
-          function(err){ S.llmBusy=false; S.llmNote='AI analyst failed: '+err.message+' — showing engine verdict.'; afterScan(auto,btn,lv); });
-      } else afterScan(auto,btn,lv);
-    });
-  }
-}
-function afterScan(auto,btn,lv){
-  btn.classList.remove('scanning'); btn.querySelector('span').textContent='Scan Signal';
-  var v=activeView();
-  if(v.signal!=='NO_TRADE'){
-    var last=S.log[0];
-    if(!(last&&last.side===v.signal&&last.tf===S.tf&&(Date.now()-last.ts)<120000)) pushLog(v,'scan');
-    if(S.sound) beep(v.signal==='BUY'?880:620);
-    toast((auto?'Auto Watch: ':'Scan: ')+v.signal+' · '+v.aligned+'/'+v.en+' · '+v.conf+'%');
-  } else if(!auto){
-    toast('Scan: NO_TRADE · '+v.aligned+'/'+v.en+' checks, '+S.threshold+' needed');
-  }
-  renderAll(); renderSignals();
-  if(S.view==='code') renderCode();
-}
-
-/* ---------- journal + optional KV sync ---------- */
-function syncJournalToWorker(){
-  fetch(WORKER_BASE+'/signals',{
-    method:'POST',
-    headers:{'Content-Type':'application/json'},
-    body:JSON.stringify({signals:S.log})
-  }).catch(function(){});
-}
-function loadJournalFromWorker(){
-  fetch(WORKER_BASE+'/signals').then(function(r){ return r.ok?r.json():null; }).then(function(j){
-    if(j&&Array.isArray(j.signals)&&j.signals.length&&!S.log.length){
-      S.log=j.signals.slice(0,80); STORE.set('xaudesk.log',S.log); renderSignals();
-    }
-  }).catch(function(){});
-}
-function pushLog(v,src){
-  var rec={id:'sig-'+Date.now().toString(36),ts:Date.now(),time:hm(Date.now()),date:iso7(Date.now()).slice(0,10),tf:S.tf,side:v.signal,
-    conf:v.conf,aligned:v.aligned,en:v.en,entry:v.entry,sl:v.sl,tp1:v.tp1,tp2:v.tp2,tp3:v.tp3,rr:v.rr,src:src,by:v.by};
-  S.log.unshift(rec);
-  if(S.log.length>80) S.log.length=80;
-  STORE.set('xaudesk.log',S.log);
-  syncJournalToWorker();
-  renderSignals();
-}
-function signalText(v){
-  var t=hm(Date.now());
-  if(!v) return 'XAUUSD '+S.tf+' · warming up';
-  if(v.signal==='NO_TRADE') return 'XAUUSD '+S.tf+' · NO_TRADE · '+(v.aligned||0)+'/'+(v.en||7)+' · '+t+' GMT+7';
-  return 'XAUUSD '+S.tf+' · '+v.signal+' '+t+' GMT+7\nEntry '+fmt(v.entry,2)+' | SL '+fmt(v.sl,2)+' | TP1 '+fmt(v.tp1,2)+' | TP2 '+fmt(v.tp2,2)+' | TP3 '+fmt(v.tp3,2);
+  var iv=setInterval(function(){ S.scanStep++; if(S.scanStep>7){ clearInterval(iv); S.scanning=false; S.scanStep=-1; btn.classList.remove('scanning'); btn.querySelector('span').textContent='Scan Signal'; recompute(); if(llmOn()){ S.llmBusy=true; renderSignal(); callLLM(S.live).then(function(res){S.llmBusy=false;S.llmResult=res;renderAll();},function(e){S.llmBusy=false;S.llmNote=e.message;renderAll();}); } else renderAll(); } renderDial(); },140);
 }
 function renderSignals(){
-  var wrap=$('#sigList');
-  $('#dockCount').textContent=String(S.log.length);
-  var buys=0,sells=0;
-  S.log.forEach(function(r){ if(r.side==='BUY')buys++; else sells++; });
-  $('#stTotal').textContent=String(S.log.length); $('#stBuy').textContent=String(buys); $('#stSell').textContent=String(sells);
-  if(!S.log.length){
-    wrap.innerHTML='<div class="empty"><b>No signals yet</b>Arm the seven ICT checks, then run Scan Signal.</div>';
-    return;
-  }
+  var wrap=$('#sigList'), buys=0, sells=0; S.log.forEach(function(r){ if(r.side==='BUY')buys++; else sells++; });
+  $('#dockCount').textContent=String(S.log.length); $('#stTotal').textContent=String(S.log.length); $('#stBuy').textContent=String(buys); $('#stSell').textContent=String(sells);
+  if(!S.log.length){ wrap.innerHTML='<div class="empty"><b>No signals yet</b>Arm the seven ICT checks, then run Scan Signal.</div>'; return; }
   wrap.innerHTML=S.log.map(function(r){
-    var cls=r.side==='BUY'?'buy':'sell';
-    return '<article class="sig-item '+cls+'">'+
-      '<div class="si-top"><span class="badge '+(r.side==='BUY'?'buy':'sell')+' small">• '+r.side+'</span><b>XAUUSD</b><span class="si-tf">'+r.tf+'</span>'+
-      '<span class="si-score">'+r.aligned+'/'+r.en+' · '+r.conf+'%</span><i>'+r.date+' '+r.time+' GMT+7</i></div>'+
-      '<div class="si-levels"><span>Entry <b>'+fmt(r.entry,2)+'</b></span><span>SL <b>'+fmt(r.sl,2)+'</b></span><span>TP1 <b>'+fmt(r.tp1,2)+'</b></span><span>TP2 <b>'+fmt(r.tp2,2)+'</b></span><span>TP3 <b>'+fmt(r.tp3,2)+'</b></span><span>R:R <b>'+r.rr+'</b></span></div>'+
-      '<div class="si-foot"><span>'+esc(r.by||'Engine')+'</span>'+
-      '<button class="mini" data-act="copy" data-id="'+r.id+'">Copy</button><button class="mini" data-act="del" data-id="'+r.id+'">Delete</button></div>'+
-      '</article>';
+    return '<article class="sig-item '+(r.side==='BUY'?'buy':'sell')+'"><div class="si-top"><span class="badge '+(r.side==='BUY'?'buy':'sell')+' small">• '+r.side+'</span><b>XAUUSD</b><span class="si-tf">'+r.tf+'</span><i>'+r.date+' '+r.time+' GMT+7</i></div><div class="si-levels"><span>Entry <b>'+fmt(r.entry,2)+'</b></span><span>SL <b>'+fmt(r.sl,2)+'</b></span><span>TP1 <b>'+fmt(r.tp1,2)+'</b></span><span>R:R <b>'+r.rr+'</b></span></div><div class="si-foot"><span>'+(r.by||'')+'</span><button class="mini" data-act="del" data-id="'+r.id+'">Delete</button></div></article>';
   }).join('');
 }
-function renderCode(){
-  var lv=S.live; if(!lv||!lv.ready){ $('#jsonOut').textContent=JSON.stringify({status:lv&&lv.reason?lv.reason:'warming up',worker:WORKER_BASE},null,2); return; }
-  var v=activeView(), checks={};
-  XD_ORDER.forEach(function(k){ var it=lv.items[k]; checks[k]={armed:!!S.armed[k],on:!!it.on,lean:it.on?(it.dir>0?'bullish':'bearish'):'none',note:it.note}; });
-  $('#jsonOut').textContent=JSON.stringify({worker:WORKER_BASE,pair:'XAUUSD',chart:'TradingView '+TV_SYMBOL,generatedAt:iso7(Date.now()),signal:v.signal,confluencePct:v.conf,checks:checks},null,2);
-}
-function renderSettings(){
-  $('#setTh').value=S.threshold; $('#setThVal').textContent=S.threshold+' / '+(S.smart.skipMsnr?6:7);
-  $('#setSmart').setAttribute('aria-pressed',smartAny()?'true':'false');
-  $('#setHtf').setAttribute('aria-pressed',S.smart.htf?'true':'false');
-  $('#setMsnr').setAttribute('aria-pressed',S.smart.skipMsnr?'true':'false');
-  $('#setAtr').setAttribute('aria-pressed',S.smart.atrStop?'true':'false');
-  $('#setSes').setAttribute('aria-pressed',S.smart.session?'true':'false');
-  $('#setTh').style.setProperty('--fill',((S.threshold-2)/5*100)+'%');
-  $('#setAuto').setAttribute('aria-pressed',S.autoWatch?'true':'false');
-  $('#setSound').setAttribute('aria-pressed',S.sound?'true':'false');
-  $('#setNews').setAttribute('aria-pressed',S.newsGate?'true':'false');
-  renderLLM();
-}
-function setView(v){
-  S.view=v;
-  $$('.view').forEach(function(el){ el.hidden=(el.id!=='view-'+v); });
-  $$('.dock button').forEach(function(b){ var a=b.dataset.view===v; b.classList.toggle('active',a); });
-  if(v==='code') renderCode();
-  if(v==='signals') renderSignals();
-  if(v==='settings') renderSettings();
-  window.scrollTo({top:0,behavior:'smooth'});
-}
-
-var toastTimer=null;
-function toast(msg){ var el=$('#toast'); el.textContent=msg; el.classList.add('show'); clearTimeout(toastTimer); toastTimer=setTimeout(function(){ el.classList.remove('show'); },3000); }
-function flash(el){ if(!el) return; el.classList.remove('flash'); void el.offsetWidth; el.classList.add('flash'); }
-var actx=null;
-function beep(freq){ try{ actx=actx||new (window.AudioContext||window.webkitAudioContext)(); var o=actx.createOscillator(),g=actx.createGain(); o.type='sine'; o.frequency.value=freq; g.gain.setValueAtTime(0.0001,actx.currentTime); g.gain.exponentialRampToValueAtTime(0.07,actx.currentTime+0.02); g.gain.exponentialRampToValueAtTime(0.0001,actx.currentTime+0.3); o.connect(g); g.connect(actx.destination); o.start(); o.stop(actx.currentTime+0.32); }catch(e){} }
-function copyText(t){ return navigator.clipboard&&navigator.clipboard.writeText?navigator.clipboard.writeText(t).then(function(){return true},function(){return false}):Promise.resolve(false); }
-
-function openOhlc(){
-  var d=S.tv; if(!d){ toast('No TradingView bar yet'); return; }
-  var tf=S.tf, rows=[['Open',fmt(d.open,2)],['High',fmt(d.high,2)],['Low',fmt(d.low,2)],['Close',fmt(d.close,2)],['RSI',fmt(tvVal(tf,'RSI'),1)],['EMA50',fmt(tvVal(tf,'EMA50'),2)]];
-  $('#ohlcBody').innerHTML='<table class="ohlc-table"><tbody>'+rows.map(function(x){return '<tr><td>'+x[0]+'</td><td>'+x[1]+'</td></tr>'}).join('')+'</tbody></table>';
-  $('#ohlcModal').hidden=false;
-}
-function closeOhlc(){ $('#ohlcModal').hidden=true; }
+function renderCode(){ $('#jsonOut').textContent=JSON.stringify({worker:WORKER_BASE,provider:S.llm.provider,model:llmModelName(),live:S.live},null,2); }
+function setView(v){ S.view=v; $$('.view').forEach(function(el){el.hidden=(el.id!=='view-'+v);}); $$('.dock button').forEach(function(b){b.classList.toggle('active',b.dataset.view===v);}); if(v==='settings')renderSettings(); if(v==='code')renderCode(); if(v==='signals')renderSignals(); }
+var toastTimer=null; function toast(m){ var el=$('#toast'); el.textContent=m; el.classList.add('show'); clearTimeout(toastTimer); toastTimer=setTimeout(function(){el.classList.remove('show');},3000); }
 
 function bindEvents(){
-  $('#btnScan').addEventListener('click',function(){ runScan(false); });
-  $('#btnPreset').addEventListener('click',function(){ var all=armedCount()===7; armAll(!all); afterChecksChanged(); toast(all?'Cleared':'Armed 7P'); });
-  $('#btnOhlc').addEventListener('click',openOhlc);
-  $('#ohlcClose').addEventListener('click',closeOhlc);
-  $('#ohlcConfirm').addEventListener('click',function(){ S.ohlcVerified=!S.ohlcVerified; renderNews(); closeOhlc(); });
-  $$('.tf-card').forEach(function(b){ b.addEventListener('click',function(){ var k=b.dataset.tf; if(S.tf===k)return; S.tf=k; $$('.tf-card').forEach(function(x){x.classList.toggle('active',x.dataset.tf===k)}); mountTV(TFCFG[k].tvNum); recompute(); renderAll(); }); });
-  $('#newsGateBtn').addEventListener('click',function(){ S.newsGate=!S.newsGate; recompute(); renderAll(); });
-  $('#btnWatch').addEventListener('click',function(){ S.autoWatch=!S.autoWatch; renderAll(); });
-  $('#btnCopy').addEventListener('click',function(){ copyText(signalText(activeView())).then(function(ok){toast(ok?'Copied':'Blocked')}); });
-  $('#btnSave').addEventListener('click',function(){ var v=activeView(); if(!v||v.signal==='NO_TRADE')return toast('NO_TRADE'); pushLog(v,'save'); toast('Saved'); });
-  $('#btnTg').addEventListener('click',function(){ var t=signalText(activeView()); window.open('https://t.me/share/url?url='+encodeURIComponent(WORKER_BASE)+'&text='+encodeURIComponent(t),'_blank','noopener'); });
-  $$('.dock button').forEach(function(b){ b.addEventListener('click',function(){ setView(b.dataset.view); }); });
-  $('#sigList').addEventListener('click',function(ev){ var b=ev.target.closest('button[data-act]'); if(!b)return; if(b.dataset.act==='del'){ S.log=S.log.filter(function(r){return r.id!==b.dataset.id}); STORE.set('xaudesk.log',S.log); syncJournalToWorker(); renderSignals(); } });
-  $('#btnExport').addEventListener('click',function(){ var blob=new Blob([JSON.stringify(S.log,null,2)],{type:'application/json'}); var a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='xaudesk-signals.json'; a.click(); });
-  $('#btnClear').addEventListener('click',function(){ S.log=[]; STORE.set('xaudesk.log',[]); syncJournalToWorker(); renderSignals(); });
-  $('#btnCopyJson').addEventListener('click',function(){ copyText($('#jsonOut').textContent).then(function(ok){toast(ok?'JSON copied':'Blocked')}); });
+  $('#btnScan').addEventListener('click',function(){runScan(false);});
+  $('#btnPreset').addEventListener('click',function(){ var all=armedCount()===7; armAll(!all); recompute(); renderAll(); });
+  $('#btnOhlc').addEventListener('click',function(){ if(!S.tv)return; $('#ohlcBody').innerHTML='<table class="ohlc-table"><tr><td>Open</td><td>'+fmt(S.tv.open,2)+'</td></tr><tr><td>High</td><td>'+fmt(S.tv.high,2)+'</td></tr><tr><td>Low</td><td>'+fmt(S.tv.low,2)+'</td></tr><tr><td>Close</td><td>'+fmt(S.tv.close,2)+'</td></tr></table>'; $('#ohlcModal').hidden=false; });
+  $('#ohlcClose').addEventListener('click',function(){$('#ohlcModal').hidden=true;});
+  $('#ohlcConfirm').addEventListener('click',function(){S.ohlcVerified=!S.ohlcVerified;renderNews();$('#ohlcModal').hidden=true;});
+  $$('.tf-card').forEach(function(b){ b.addEventListener('click',function(){ S.tf=b.dataset.tf; $$('.tf-card').forEach(function(x){x.classList.toggle('active',x.dataset.tf===S.tf);}); mountTV(TFCFG[S.tf].tvNum); recompute(); renderAll(); }); });
+  $$('.dock button').forEach(function(b){ b.addEventListener('click',function(){setView(b.dataset.view);}); });
+  $('#sigList').addEventListener('click',function(ev){ var b=ev.target.closest('button[data-act="del"]'); if(!b)return; S.log=S.log.filter(function(r){return r.id!==b.dataset.id;}); STORE.set('xaudesk.log',S.log); renderSignals(); });
+  $('#btnExport').addEventListener('click',function(){ if(!S.log.length)return; var a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([JSON.stringify(S.log,null,2)],{type:'application/json'})); a.download='xaudesk-signals.json'; a.click(); });
+  $('#btnClear').addEventListener('click',function(){ S.log=[]; STORE.set('xaudesk.log',[]); renderSignals(); });
+  $('#btnCopyJson').addEventListener('click',function(){ navigator.clipboard&&navigator.clipboard.writeText($('#jsonOut').textContent); toast('JSON copied'); });
+  $('#btnSave').addEventListener('click',function(){ var v=activeView(); if(!v||v.signal==='NO_TRADE'){ toast('Nothing to save'); return; } pushLog(v,'save'); toast('Saved to Signals'); });
+  $('#btnWatch').addEventListener('click',function(){ S.autoWatch=!S.autoWatch; renderSettings(); renderAll(); });
+  $('#newsGateBtn').addEventListener('click',function(){ S.newsGate=!S.newsGate; recompute(); renderAll(); renderSettings(); });
   $('#setTh').addEventListener('input',function(){ S.threshold=+this.value; renderSettings(); recompute(); renderAll(); });
+  $('#setSmart').addEventListener('click',function(){ var on=!smartAny(); S.smart={htf:on,skipMsnr:on,atrStop:on,session:on}; STORE.set('xaudesk.smart',S.smart); renderSettings(); recompute(); renderAll(); });
+  $('#setHtf').addEventListener('click',function(){ S.smart.htf=!S.smart.htf; STORE.set('xaudesk.smart',S.smart); renderSettings(); recompute(); renderAll(); });
+  $('#setMsnr').addEventListener('click',function(){ S.smart.skipMsnr=!S.smart.skipMsnr; STORE.set('xaudesk.smart',S.smart); renderSettings(); recompute(); renderAll(); });
+  $('#setAtr').addEventListener('click',function(){ S.smart.atrStop=!S.smart.atrStop; STORE.set('xaudesk.smart',S.smart); renderSettings(); recompute(); renderAll(); });
+  $('#setSes').addEventListener('click',function(){ S.smart.session=!S.smart.session; STORE.set('xaudesk.smart',S.smart); renderSettings(); recompute(); renderAll(); });
   $('#setAuto').addEventListener('click',function(){ S.autoWatch=!S.autoWatch; renderSettings(); renderAll(); });
   $('#setSound').addEventListener('click',function(){ S.sound=!S.sound; renderSettings(); });
   $('#setNews').addEventListener('click',function(){ S.newsGate=!S.newsGate; renderSettings(); recompute(); renderAll(); });
-  function afterSmart(){ if(S.smart.skipMsnr&&S.threshold>6)S.threshold=6; STORE.set('xaudesk.smart',S.smart); renderSettings(); recompute(); renderAll(); }
-  $('#setSmart').addEventListener('click',function(){ var on=!smartAny(); S.smart={htf:on,skipMsnr:on,atrStop:on,session:on}; afterSmart(); });
-  $('#setHtf').addEventListener('click',function(){ S.smart.htf=!S.smart.htf; afterSmart(); });
-  $('#setMsnr').addEventListener('click',function(){ S.smart.skipMsnr=!S.smart.skipMsnr; afterSmart(); });
-  $('#setAtr').addEventListener('click',function(){ S.smart.atrStop=!S.smart.atrStop; afterSmart(); });
-  $('#setSes').addEventListener('click',function(){ S.smart.session=!S.smart.session; afterSmart(); });
-  $('#btnReset').addEventListener('click',function(){
-    armAll(false); S.threshold=4; S.autoWatch=false; S.sound=true; S.newsGate=true;
-    WORKER_BASE=DEFAULT_WORKER_BASE; STORE.set('xaudesk.worker',WORKER_BASE);
-    S.smart={htf:true,skipMsnr:true,atrStop:true,session:true}; renderSettings(); recompute(); renderAll();
+  $('#btnReset').addEventListener('click',function(){ armAll(false); S.threshold=4; S.autoWatch=false; S.newsGate=true; S.smart={htf:true,skipMsnr:true,atrStop:true,session:true}; renderSettings(); recompute(); renderAll(); toast('Defaults restored'); });
+  $('#llmProvider').addEventListener('change',function(){
+    var p=this.value; S.llm.provider=p; S.llm.model=providerModel(p); S.llm.key=providerKey(p);
+    STORE.set('xaudesk.llm.provider',p); S.llmResult=null; S.llmNote=null; renderLLM();
   });
-  $('#llmProvider').addEventListener('change',function(){ S.llm.provider=this.value; STORE.set('xaudesk.llm.provider',this.value); renderLLM(); });
-  $('#llmModel').addEventListener('input',function(){ S.llm.model=this.value.trim(); STORE.set('xaudesk.llm.model',S.llm.model); });
-  $('#llmKey').addEventListener('input',function(){ S.llm.key=cleanKey(this.value); STORE.set('xaudesk.llm.key',S.llm.key); });
-  $('#workerUrl').addEventListener('change',function(){
-    var val=(this.value||'').trim().replace(/\/+$/,'')||DEFAULT_WORKER_BASE;
-    WORKER_BASE=val; this.value=val; STORE.set('xaudesk.worker',val);
-    renderFeed(); updateAnalystInfo(); toast('Worker URL updated');
-  });
+  $('#llmModel').addEventListener('input',function(){ var p=S.llm.provider, m=this.value.trim(); S.llm.model=m; saveProviderModel(p,m); });
+  $('#llmKey').addEventListener('input',function(){ var p=S.llm.provider, k=cleanKey(this.value); S.llm.key=k; saveProviderKey(p,k); });
+  $('#workerUrl').addEventListener('change',function(){ WORKER_BASE=(this.value||'').trim().replace(/\/+$/,'')||DEFAULT_WORKER_BASE; this.value=WORKER_BASE; STORE.set('xaudesk.worker',WORKER_BASE); renderLLM(); toast('Worker URL updated'); });
   $('#llmBase').addEventListener('input',function(){ S.llm.base=this.value.trim(); STORE.set('xaudesk.llm.base',S.llm.base); });
   $('#llmTest').addEventListener('click',testAI);
 }
-
 function boot(){
-  buildDial(); buildCritRows(); bindEvents();
-  S.news=newsState(); renderSettings(); renderSignals(); renderAll();
-  mountTV(TFCFG[S.tf].tvNum);
-  loadJournalFromWorker();
-  fetchTV().catch(function(e){ S.tvErr=e&&e.message?e.message:'unreachable'; renderAll(); });
-  fetchXag();
-  refreshCandles().catch(function(){ S.candleState='none'; renderSettings(); renderAll(); });
-  setInterval(function(){ fetchTV().catch(function(){}); },4000);
-  setInterval(function(){ refreshCandles().catch(function(){}); },60000);
-  setInterval(fetchXag,20000);
-  setInterval(function(){ renderTicker(); },1000);
+  buildDial(); buildCritRows(); bindEvents(); S.news=newsState(); renderSettings(); renderSignals(); renderAll();
+  mountTV(TFCFG[S.tf].tvNum); fetchTV().catch(function(){}); fetchXag(); refreshCandles().catch(function(){});
+  setInterval(function(){fetchTV().catch(function(){});},4000);
+  setInterval(function(){refreshCandles().catch(function(){});},60000);
+  setInterval(function(){renderTicker();},1000);
 }
 if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',boot); else boot();
 })();
