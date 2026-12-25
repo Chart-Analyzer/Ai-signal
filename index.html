@@ -587,7 +587,7 @@ select.field{appearance:none;padding-right:28px;background-image:linear-gradient
             <option value="off">Off — built-in engine</option>
             <option value="openai">OpenAI</option>
             <option value="openrouter">OpenRouter</option>
-            <option value="gemini">Google Gemini — built-in key (gemini-3.5-flash)</option>
+            <option value="gemini">Google Gemini (gemini-3.5-flash) — paste your key</option>
             <option value="custom">Custom (OpenAI-compatible)</option>
           </select>
         </div>
@@ -596,7 +596,7 @@ select.field{appearance:none;padding-right:28px;background-image:linear-gradient
           <input id="llmModel" class="field" type="text" placeholder="model id" autocomplete="off" spellcheck="false"/>
         </div>
         <div class="set-row" id="llmRowKey" hidden>
-          <div><b>API key</b><small>Kept only in this browser (localStorage). Sent only to the provider you pick, when you press Scan Signal. Google Gemini keys (AIza… / AQ.…) are used with the Gemini API.</small></div>
+          <div><b>API key</b><small>Not stored in this page — paste your own key and it is kept only in this browser (localStorage). Sent only to the provider you pick, when you press Scan Signal. Gemini keys (AIza… / AQ.…) come from aistudio.google.com/apikey.</small></div>
           <input id="llmKey" class="field" type="password" placeholder="sk-…" autocomplete="off" spellcheck="false"/>
         </div>
         <div class="set-row" id="llmRowBase" hidden>
@@ -830,8 +830,7 @@ var BUCKET={M5:300000,M15:900000,H1:3600000};
 var BARS={M5:{okx:'5m',gate:'5m',cb:300},M15:{okx:'15m',gate:'15m',cb:900},H1:{okx:'1H',gate:'1h',cb:3600}};
 var SYSPROMPT='You are an ICT / SMC signal analyst for XAUUSD (gold). You receive a 7-point formula computed on real 5m, 15m and H1 gold candles aligned to the live TradingView spot price, plus TradingView indicator context. The formula: ICT = fair value gap holding near price; MSNR = price testing a major 40-bar support/resistance zone; SMC = break of structure; CRT = range sweep with a close back inside; SMT = gold vs PAXG divergence at a swing extreme; LIQ = liquidity sweep; CISD = delivery shift (close through the open of the last opposing candle). Follow the formula: a BUY or SELL needs at least 4 of the 7 checks aligned on the same side, and you must not invent checks that are off. Use the TradingView context (EMA20/50/200, RSI, MACD, ADX) only as supporting evidence. Reply with strict JSON and nothing else: {"signal":"BUY"|"SELL"|"NO_TRADE","confidence":0-100,"reasoning":"max 90 words, plain English, name the checks that aligned and the ones missing","entry":number,"stopLoss":number,"tp1":number,"tp2":number}. Levels: entry = current price; stopLoss beyond the nearest swing (about 1x the recent 5m range) on the wrong side of entry; tp1 at least 1x risk, tp2 at least 2x risk; if NO_TRADE set entry, stopLoss, tp1 and tp2 to null.';
 var DEFAULT_MODEL={openai:'gpt-4o-mini',openrouter:'google/gemini-2.5-flash',gemini:'gemini-3.5-flash',custom:''};
-/* Google Gemini key built into the app (Google AI Studio key for gemini-3.5-flash) */
-var GEMINI_KEY='AQ.Ab8RN6LCPu9qMLIWJbnSdEZGMJYKBr091TnnAYFl_qSr2MjzqA';
+/* No API key is stored in this page: paste your own key in Settings (kept in this browser only). */
 var GEMINI_HOST='https://generativelanguage.googleapis.com/v1beta/models/';
 
 var STORE={
@@ -850,17 +849,17 @@ var S={
   llm:{provider:STORE.get('xaudesk.llm.provider','gemini'),model:STORE.get('xaudesk.llm.model',''),key:STORE.get('xaudesk.llm.key',''),base:STORE.get('xaudesk.llm.base','')},
   llmResult:null, llmBusy:false, llmNote:null
 };
-/* one-time migration: switch the AI analyst to Google Gemini with the built-in key */
+/* one-time migration: default the AI analyst to Google Gemini — the key is never embedded */
 (function(){
   var v=STORE.get('xaudesk.ai.build','');
-  if(v==='gemini-3.5-flash-1') return;
+  if(v==='gemini-3.5-flash-2') return;
   if(S.llm.provider==='off'||!S.llm.provider) S.llm.provider='gemini';
   if(!S.llm.model) S.llm.model=DEFAULT_MODEL.gemini;
-  if(!S.llm.key) S.llm.key=GEMINI_KEY;
-  STORE.set('xaudesk.ai.build','gemini-3.5-flash-1');
+  /* drop the revoked key that shipped with the first build of this page */
+  if(S.llm.key&&/^AQ\.Ab8RN6/.test(S.llm.key)){ S.llm.key=''; STORE.set('xaudesk.llm.key',''); }
+  STORE.set('xaudesk.ai.build','gemini-3.5-flash-2');
   STORE.set('xaudesk.llm.provider',S.llm.provider);
   STORE.set('xaudesk.llm.model',S.llm.model);
-  STORE.set('xaudesk.llm.key',S.llm.key);
 })();
 
 /* ---------- network ---------- */
@@ -1318,8 +1317,8 @@ function renderLLM(){
   $('#llmProvider').value=p;
   $('#llmRowModel').hidden=(p==='off'); $('#llmRowKey').hidden=(p==='off'); $('#llmRowBase').hidden=(p!=='custom'); $('#llmRowTest').hidden=(p==='off');
   if(document.activeElement!==$('#llmModel')) { $('#llmModel').value=S.llm.model; $('#llmModel').placeholder=DEFAULT_MODEL[p]||'model id'; }
-  if(document.activeElement!==$('#llmKey')) $('#llmKey').value=S.llm.key||((p==='gemini')?GEMINI_KEY:'');
-  $('#llmKey').placeholder=(p==='gemini')?'Gemini API key (built in)':'sk-…';
+  if(document.activeElement!==$('#llmKey')) $('#llmKey').value=S.llm.key||'';
+  $('#llmKey').placeholder=(p==='gemini')?'paste your Gemini key (AIza… or AQ.…)':'sk-…';
   if(document.activeElement!==$('#llmBase')) $('#llmBase').value=S.llm.base;
   var pill=$('#analystPill'), info=$('#analystInfo');
   if(p==='off'){ pill.textContent='ENGINE'; pill.className='pill'; info.textContent='Built-in ICT formula engine'; }
@@ -1385,7 +1384,7 @@ function keyDiag(){
 }
 function keyProblem(){
   var k=keyNow(), p=S.llm.provider;
-  if(!k) return p==='gemini'?'API key is missing — a Google Gemini key is built into this page; clear the field and reload, or paste your own Gemini key.':'API key is missing — paste it from the provider dashboard.';
+  if(!k) return p==='gemini'?'API key is missing — paste your Google Gemini key from aistudio.google.com/apikey into Settings → API key.':'API key is missing — paste it from the provider dashboard.';
   if(/[^\x21-\x7E]/.test(k)) return 'the key contains characters outside A–Z / 0–9 (often a phone keyboard, a password autofill or hidden symbols). Clear the field and paste the key again.';
   if(p==='gemini'){ if(/^sk-/.test(k)) return 'this looks like an OpenAI / OpenRouter key (sk-…), not a Google Gemini key. Google AI Studio keys start with AIza… (or AQ.…).'; return null; }
   if(p==='openrouter'&&!/^sk-or-/.test(k)) return (/^sk-/.test(k)?'this looks like an OpenAI key (sk-…), not an OpenRouter key. ':'')+'OpenRouter keys start with sk-or-v1- — with anything else OpenRouter answers \u201CMissing Authentication header\u201D.';
@@ -1809,10 +1808,9 @@ function bindEvents(){
   $('#llmProvider').addEventListener('change',function(){
     S.llm.provider=this.value; STORE.set('xaudesk.llm.provider',S.llm.provider);
     if(S.llm.provider==='gemini'&&!S.llm.model){ S.llm.model=DEFAULT_MODEL.gemini; STORE.set('xaudesk.llm.model',S.llm.model); }
-    if(S.llm.provider==='gemini'&&!S.llm.key){ S.llm.key=GEMINI_KEY; STORE.set('xaudesk.llm.key',S.llm.key); }
     S.llmResult=null; S.llmNote=null; $('#llmTestInfo').textContent='Not tested yet. The key is only used when you run a scan.';
     renderLLM(); updateAnalystInfo(); renderAll();
-    toast(llmOn()?'AI analyst set to '+llmLabel()+' — add a key, then Scan Signal':'AI analyst off — using the built-in ICT engine');
+    toast(llmOn()?(S.llm.key?'AI analyst set to '+llmLabel()+' — add a key, then Scan Signal':'AI analyst set to '+llmLabel()+' — paste your API key in Settings, then Scan Signal'):'AI analyst off — using the built-in ICT engine');
   });
   $('#llmModel').addEventListener('input',function(){ S.llm.model=this.value.trim(); STORE.set('xaudesk.llm.model',S.llm.model); updateAnalystInfo(); });
   $('#llmKey').addEventListener('input',function(){ S.llm.key=cleanKey(this.value); STORE.set('xaudesk.llm.key',S.llm.key); updateAnalystInfo(); });
