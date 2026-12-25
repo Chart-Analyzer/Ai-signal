@@ -587,15 +587,16 @@ select.field{appearance:none;padding-right:28px;background-image:linear-gradient
             <option value="off">Off — built-in engine</option>
             <option value="openai">OpenAI</option>
             <option value="openrouter">OpenRouter</option>
+            <option value="gemini">Google Gemini — built-in key (gemini-3.5-flash)</option>
             <option value="custom">Custom (OpenAI-compatible)</option>
           </select>
         </div>
         <div class="set-row" id="llmRowModel" hidden>
-          <div><b>Model id</b><small>e.g. gpt-4o-mini (OpenAI) · google/gemini-2.5-flash (OpenRouter)</small></div>
+          <div><b>Model id</b><small>e.g. gpt-4o-mini (OpenAI) · google/gemini-2.5-flash (OpenRouter) · gemini-3.5-flash (Google Gemini)</small></div>
           <input id="llmModel" class="field" type="text" placeholder="model id" autocomplete="off" spellcheck="false"/>
         </div>
         <div class="set-row" id="llmRowKey" hidden>
-          <div><b>API key</b><small>Kept only in this browser (localStorage). Sent only to the provider you pick, when you press Scan Signal.</small></div>
+          <div><b>API key</b><small>Kept only in this browser (localStorage). Sent only to the provider you pick, when you press Scan Signal. Google Gemini keys (AIza… / AQ.…) are used with the Gemini API.</small></div>
           <input id="llmKey" class="field" type="password" placeholder="sk-…" autocomplete="off" spellcheck="false"/>
         </div>
         <div class="set-row" id="llmRowBase" hidden>
@@ -828,7 +829,10 @@ var KEYS=['M5','M15','H1'];
 var BUCKET={M5:300000,M15:900000,H1:3600000};
 var BARS={M5:{okx:'5m',gate:'5m',cb:300},M15:{okx:'15m',gate:'15m',cb:900},H1:{okx:'1H',gate:'1h',cb:3600}};
 var SYSPROMPT='You are an ICT / SMC signal analyst for XAUUSD (gold). You receive a 7-point formula computed on real 5m, 15m and H1 gold candles aligned to the live TradingView spot price, plus TradingView indicator context. The formula: ICT = fair value gap holding near price; MSNR = price testing a major 40-bar support/resistance zone; SMC = break of structure; CRT = range sweep with a close back inside; SMT = gold vs PAXG divergence at a swing extreme; LIQ = liquidity sweep; CISD = delivery shift (close through the open of the last opposing candle). Follow the formula: a BUY or SELL needs at least 4 of the 7 checks aligned on the same side, and you must not invent checks that are off. Use the TradingView context (EMA20/50/200, RSI, MACD, ADX) only as supporting evidence. Reply with strict JSON and nothing else: {"signal":"BUY"|"SELL"|"NO_TRADE","confidence":0-100,"reasoning":"max 90 words, plain English, name the checks that aligned and the ones missing","entry":number,"stopLoss":number,"tp1":number,"tp2":number}. Levels: entry = current price; stopLoss beyond the nearest swing (about 1x the recent 5m range) on the wrong side of entry; tp1 at least 1x risk, tp2 at least 2x risk; if NO_TRADE set entry, stopLoss, tp1 and tp2 to null.';
-var DEFAULT_MODEL={openai:'gpt-4o-mini',openrouter:'google/gemini-2.5-flash',custom:''};
+var DEFAULT_MODEL={openai:'gpt-4o-mini',openrouter:'google/gemini-2.5-flash',gemini:'gemini-3.5-flash',custom:''};
+/* Google Gemini key built into the app (Google AI Studio key for gemini-3.5-flash) */
+var GEMINI_KEY='AQ.Ab8RN6LCPu9qMLIWJbnSdEZGMJYKBr091TnnAYFl_qSr2MjzqA';
+var GEMINI_HOST='https://generativelanguage.googleapis.com/v1beta/models/';
 
 var STORE={
   get:function(k,fb){ try{var v=localStorage.getItem(k); return v==null?fb:JSON.parse(v);}catch(e){return fb;} },
@@ -843,9 +847,21 @@ var S={
   threshold:4, newsGate:true, autoWatch:false, sound:true,
   log:STORE.get('xaudesk.log',[]).filter(function(r){return r.side==='BUY'||r.side==='SELL';}),
   scanning:false, scanStep:-1, view:'chart', lastBar:null, ohlcVerified:false,
-  llm:{provider:STORE.get('xaudesk.llm.provider','off'),model:STORE.get('xaudesk.llm.model',''),key:STORE.get('xaudesk.llm.key',''),base:STORE.get('xaudesk.llm.base','')},
+  llm:{provider:STORE.get('xaudesk.llm.provider','gemini'),model:STORE.get('xaudesk.llm.model',''),key:STORE.get('xaudesk.llm.key',''),base:STORE.get('xaudesk.llm.base','')},
   llmResult:null, llmBusy:false, llmNote:null
 };
+/* one-time migration: switch the AI analyst to Google Gemini with the built-in key */
+(function(){
+  var v=STORE.get('xaudesk.ai.build','');
+  if(v==='gemini-3.5-flash-1') return;
+  if(S.llm.provider==='off'||!S.llm.provider) S.llm.provider='gemini';
+  if(!S.llm.model) S.llm.model=DEFAULT_MODEL.gemini;
+  if(!S.llm.key) S.llm.key=GEMINI_KEY;
+  STORE.set('xaudesk.ai.build','gemini-3.5-flash-1');
+  STORE.set('xaudesk.llm.provider',S.llm.provider);
+  STORE.set('xaudesk.llm.model',S.llm.model);
+  STORE.set('xaudesk.llm.key',S.llm.key);
+})();
 
 /* ---------- network ---------- */
 function getJSON(url,ms){
@@ -1117,7 +1133,7 @@ function renderDial(){
 }
 
 /* ---------- verdict helpers ---------- */
-function llmLabel(){ var p=S.llm.provider; var nm=p==='openai'?'OpenAI':p==='openrouter'?'OpenRouter':'Custom'; return nm+' · '+(S.llm.model||DEFAULT_MODEL[p]||'model'); }
+function llmLabel(){ var p=S.llm.provider; var nm=p==='openai'?'OpenAI':p==='openrouter'?'OpenRouter':p==='gemini'?'Google Gemini':'Custom'; return nm+' · '+(S.llm.model||DEFAULT_MODEL[p]||'model'); }
 function llmOn(){ return S.llm.provider!=='off'; }
 function activeView(){
   var lv=S.live; if(!lv) return null;
@@ -1298,11 +1314,12 @@ function renderNews(){
 }
 function renderLLM(){
   var p=S.llm.provider;
-  if(p!=='off'&&p!=='openai'&&p!=='openrouter'&&p!=='custom') p=S.llm.provider='off';
+  if(p!=='off'&&p!=='openai'&&p!=='openrouter'&&p!=='gemini'&&p!=='custom') p=S.llm.provider='off';
   $('#llmProvider').value=p;
   $('#llmRowModel').hidden=(p==='off'); $('#llmRowKey').hidden=(p==='off'); $('#llmRowBase').hidden=(p!=='custom'); $('#llmRowTest').hidden=(p==='off');
   if(document.activeElement!==$('#llmModel')) { $('#llmModel').value=S.llm.model; $('#llmModel').placeholder=DEFAULT_MODEL[p]||'model id'; }
-  if(document.activeElement!==$('#llmKey')) $('#llmKey').value=S.llm.key;
+  if(document.activeElement!==$('#llmKey')) $('#llmKey').value=S.llm.key||((p==='gemini')?GEMINI_KEY:'');
+  $('#llmKey').placeholder=(p==='gemini')?'Gemini API key (built in)':'sk-…';
   if(document.activeElement!==$('#llmBase')) $('#llmBase').value=S.llm.base;
   var pill=$('#analystPill'), info=$('#analystInfo');
   if(p==='off'){ pill.textContent='ENGINE'; pill.className='pill'; info.textContent='Built-in ICT formula engine'; }
@@ -1321,9 +1338,32 @@ function renderAll(){
 }
 
 /* ---------- LLM analyst ---------- */
+function geminiModelId(){ return String(llmModelName()||'').replace(/^models\//i,'').replace(/^google\//i,'').trim(); }
+function geminiURL(){ return GEMINI_HOST+encodeURIComponent(geminiModelId())+':generateContent?key='+encodeURIComponent(keyNow()); }
+function geminiBody(sys,user,maxTok,asJson,thinkOff){
+  var g={temperature:0.2,maxOutputTokens:maxTok||1200};
+  if(asJson) g.responseMimeType='application/json';
+  if(thinkOff) g.thinkingConfig={thinkingBudget:0};
+  var b={contents:[{role:'user',parts:[{text:user}]}],generationConfig:g};
+  if(sys) b.systemInstruction={parts:[{text:sys}]};
+  return b;
+}
+function geminiErr(t){
+  var j=null; try{j=JSON.parse(t)}catch(e){}
+  return (j&&j.error&&(j.error.message||j.error.status))||String(t||'').replace(/\s+/g,' ').slice(0,160);
+}
+function geminiText(t){
+  var j=null; try{j=JSON.parse(t)}catch(e){ throw new Error('Google Gemini sent no JSON ('+String(t||'').replace(/\s+/g,' ').slice(0,80)+')'); }
+  if(j&&j.error) throw new Error(llmErrText(j.error.code||400,j.error.message||j.error.status||'error'));
+  var c=j&&j.candidates&&j.candidates[0], parts=(c&&c.content&&c.content.parts)||[], out='', i;
+  for(i=0;i<parts.length;i++){ if(parts[i]&&parts[i].text&&!parts[i].thought) out+=parts[i].text; }
+  if(!out&&c&&c.finishReason) throw new Error('Google Gemini returned no text (finishReason '+c.finishReason+').');
+  if(!out) throw new Error('empty reply');
+  return out;
+}
 function llmEndpoint(){
   var p=S.llm.provider;
-  return p==='openai'?'https://api.openai.com/v1/chat/completions':p==='openrouter'?'https://openrouter.ai/api/v1/chat/completions':(S.llm.base||'');
+  return p==='gemini'?geminiURL():p==='openai'?'https://api.openai.com/v1/chat/completions':p==='openrouter'?'https://openrouter.ai/api/v1/chat/completions':(S.llm.base||'');
 }
 function llmModelName(){ return S.llm.model||DEFAULT_MODEL[S.llm.provider]||''; }
 function cleanKey(v){
@@ -1345,8 +1385,9 @@ function keyDiag(){
 }
 function keyProblem(){
   var k=keyNow(), p=S.llm.provider;
-  if(!k) return 'API key is missing — paste it from the provider dashboard.';
+  if(!k) return p==='gemini'?'API key is missing — a Google Gemini key is built into this page; clear the field and reload, or paste your own Gemini key.':'API key is missing — paste it from the provider dashboard.';
   if(/[^\x21-\x7E]/.test(k)) return 'the key contains characters outside A–Z / 0–9 (often a phone keyboard, a password autofill or hidden symbols). Clear the field and paste the key again.';
+  if(p==='gemini'){ if(/^sk-/.test(k)) return 'this looks like an OpenAI / OpenRouter key (sk-…), not a Google Gemini key. Google AI Studio keys start with AIza… (or AQ.…).'; return null; }
   if(p==='openrouter'&&!/^sk-or-/.test(k)) return (/^sk-/.test(k)?'this looks like an OpenAI key (sk-…), not an OpenRouter key. ':'')+'OpenRouter keys start with sk-or-v1- — with anything else OpenRouter answers \u201CMissing Authentication header\u201D.';
   if(p==='openai'&&!/^sk-/.test(k)) return 'OpenAI keys start with sk-.';
   return null;
@@ -1357,11 +1398,15 @@ function llmErrText(status,mm){
     if(/missing authentication header/i.test(m)) return 'HTTP 401 · the provider did not accept the key format (OpenRouter expects \u201CBearer sk-or-v1-…\u201D). Clear the API key field and paste the full key from openrouter.ai/keys.';
     if(/user not found|invalid api key|no auth credentials|incorrect api key|no cookie auth/i.test(m)) return 'HTTP 401 · the provider rejected this key ('+m+'). Copy the key again from the provider dashboard.';
   }
+  if(status===400&&/api key not valid|api_key_invalid|api key expired/i.test(m)) return 'HTTP 400 · Google rejected this Gemini API key ('+m+'). Paste a valid key from aistudio.google.com/apikey.';
   if(status===402) return 'HTTP 402 · the provider account has no credit for this model ('+m+').';
   if(status===404) return 'HTTP 404 · model id not found for this provider ('+m+').';
+  if(status===429) return 'HTTP 429 · the Gemini API rate limit or quota was reached ('+m+'). Wait a few seconds and scan again.';
+  if(status===503) return 'HTTP 503 · the Gemini model is busy right now ('+m+'). Scan again in a moment.';
   return 'HTTP '+status+(m?' · '+m:'');
 }
 function llmHeaders(){
+  if(S.llm.provider==='gemini') return {'Content-Type':'application/json'};
   var h={'Content-Type':'application/json','Authorization':'Bearer '+keyNow()};
   if(S.llm.provider==='openrouter'){ h['HTTP-Referer']=location.href.split('#')[0]; h['X-Title']='XAU-DESK'; }
   return h;
@@ -1396,7 +1441,26 @@ function parseLLM(text){
   var num=function(v){ if(v==null||v==='') return null; var n=+v; return isFinite(n)?n:null; };
   return {signal:sig,confidence:num(o.confidence),reasoning:String(o.reasoning||'').slice(0,800),entry:num(o.entry),sl:num(o.stopLoss!=null?o.stopLoss:o.sl),tp1:num(o.tp1),tp2:num(o.tp2)};
 }
+function callLLMGemini(lv){
+  var model=geminiModelId(), bad=keyProblem();
+  if(bad) return Promise.reject(new Error(bad));
+  if(!model) return Promise.reject(new Error('model id is missing (Settings)'));
+  var user='7-point ICT data:\n'+JSON.stringify(llmPayload(lv));
+  function post(thinkOff){
+    return fetch(geminiURL(),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(geminiBody(SYSPROMPT,user,1400,true,thinkOff))})
+      .then(function(r){ return r.text().then(function(t){ return {ok:r.ok,status:r.status,text:t}; }); });
+  }
+  return post(true).then(function(res){
+    if(res.ok) return parseLLM(geminiText(res.text));
+    if(res.status===400&&/think/i.test(res.text)) return post(false).then(function(r2){
+      if(r2.ok) return parseLLM(geminiText(r2.text));
+      throw new Error(llmErrText(r2.status,geminiErr(r2.text)));
+    });
+    throw new Error(llmErrText(res.status,geminiErr(res.text)));
+  });
+}
 function callLLM(lv){
+  if(S.llm.provider==='gemini') return callLLMGemini(lv);
   var url=llmEndpoint(), model=llmModelName(), bad=keyProblem();
   if(bad) return Promise.reject(new Error(bad));
   if(!url) return Promise.reject(new Error('endpoint URL is missing (Settings)'));
@@ -1414,6 +1478,20 @@ function callLLM(lv){
 }
 function testAI(){
   var url=llmEndpoint(), model=llmModelName(), info=$('#llmTestInfo');
+  if(S.llm.provider==='gemini'){
+    var gbad=keyProblem();
+    if(gbad){ info.textContent='Cannot test yet — '+gbad; toast('AI key problem: '+gbad); flash($('#llmRowKey')); return; }
+    if(!geminiModelId()){ info.textContent='Add the model id first (e.g. gemini-3.5-flash for Google Gemini).'; toast('AI analyst needs a model id'); flash($('#llmRowModel')); return; }
+    info.textContent='Testing the connection… (Google Gemini · '+geminiModelId()+' · '+keyDiag()+')';
+    fetch(geminiURL(),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(geminiBody('','Reply with the single word: ok',32,false,true))})
+      .then(function(r){ return r.text().then(function(t){
+        if(!r.ok) throw new Error(llmErrText(r.status,geminiErr(t)));
+        var txt=String(geminiText(t)).replace(/\s+/g,' ').trim().slice(0,24);
+        info.textContent='Connection works — '+geminiModelId()+' answered (“'+txt+'”) · '+keyDiag()+'. A scan now sends it the 7 ICT checks.';
+        toast('AI analyst connection OK'); });})
+      .catch(function(e){ info.textContent='Failed: '+e.message; toast('AI connection failed: '+e.message); });
+    return;
+  }
   if(!url){ info.textContent='Add the endpoint URL first (Custom provider).'; toast('AI analyst needs an endpoint URL'); flash($('#llmRowBase')); return; }
   var bad=keyProblem();
   if(bad){ info.textContent='Cannot test yet — '+bad; toast('AI key problem: '+bad); flash($('#llmRowKey')); return; }
@@ -1730,6 +1808,8 @@ function bindEvents(){
 
   $('#llmProvider').addEventListener('change',function(){
     S.llm.provider=this.value; STORE.set('xaudesk.llm.provider',S.llm.provider);
+    if(S.llm.provider==='gemini'&&!S.llm.model){ S.llm.model=DEFAULT_MODEL.gemini; STORE.set('xaudesk.llm.model',S.llm.model); }
+    if(S.llm.provider==='gemini'&&!S.llm.key){ S.llm.key=GEMINI_KEY; STORE.set('xaudesk.llm.key',S.llm.key); }
     S.llmResult=null; S.llmNote=null; $('#llmTestInfo').textContent='Not tested yet. The key is only used when you run a scan.';
     renderLLM(); updateAnalystInfo(); renderAll();
     toast(llmOn()?'AI analyst set to '+llmLabel()+' — add a key, then Scan Signal':'AI analyst off — using the built-in ICT engine');
@@ -1769,5 +1849,6 @@ if(document.readyState==='loading') document.addEventListener('DOMContentLoaded'
 })();
 
 </script>
+<script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"4edd5f8ec12a48cfa682ab8261b80a79","spa":2}' crossorigin="anonymous"></script>
 </body>
 </html>
