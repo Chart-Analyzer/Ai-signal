@@ -175,6 +175,9 @@ b,strong{font-weight:600}
 .tf-card.active b{color:#fff}
 .tf-card.active span{color:#dbe6ff}
 .tf-card.active small{color:#9fb6f2}
+.tf-top{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.tf-sel{height:28px;min-width:74px;padding:0 24px 0 8px;border-radius:8px;border:1px solid var(--line2);background:rgba(8,14,30,.85);color:var(--txt);font:600 11.5px var(--mono);cursor:pointer;appearance:none;background-image:linear-gradient(45deg,transparent 50%,#8fa1c8 50%),linear-gradient(135deg,#8fa1c8 50%,transparent 50%);background-position:calc(100% - 11px) 11px,calc(100% - 7px) 11px;background-size:4px 4px,4px 4px;background-repeat:no-repeat}
+.tf-sel:focus-visible{outline:2px solid var(--cyan);outline-offset:2px}
 
 /* dial */
 .dial-card{padding:16px 16px 14px}
@@ -478,8 +481,34 @@ select.field{appearance:none;padding-right:28px;background-image:linear-gradient
         <aside class="col-side">
           <!-- timeframe -->
           <div class="tfs" role="group" aria-label="Timeframes">
-            <button class="tf-card active" data-tf="M5" aria-pressed="true"><b>M5</b><span>Entry timeframe</span><small>Scalping / Micro</small></button>
-            <button class="tf-card" data-tf="M15" aria-pressed="false"><b>M15</b><span>Macro timeframe</span><small>Intraday entry</small></button>
+            <div class="tf-card active" data-slot="entry" data-tf="M5" aria-pressed="true">
+              <div class="tf-top">
+                <b id="tfEntryLabel">M5</b>
+                <select class="tf-sel" id="selEntryTf" aria-label="Entry timeframe">
+                  <option value="M5" selected>5m</option>
+                  <option value="M15">15m</option>
+                  <option value="H1">1H</option>
+                  <option value="H4">4H</option>
+                  <option value="D1">1D</option>
+                  <option value="W1">1W</option>
+                </select>
+              </div>
+              <span>Entry timeframe</span><small>Scalping / Micro</small>
+            </div>
+            <div class="tf-card" data-slot="macro" data-tf="M15" aria-pressed="false">
+              <div class="tf-top">
+                <b id="tfMacroLabel">M15</b>
+                <select class="tf-sel" id="selMacroTf" aria-label="Macro timeframe">
+                  <option value="M5">5m</option>
+                  <option value="M15" selected>15m</option>
+                  <option value="H1">1H</option>
+                  <option value="H4">4H</option>
+                  <option value="D1">1D</option>
+                  <option value="W1">1W</option>
+                </select>
+              </div>
+              <span>Macro timeframe</span><small>Intraday entry</small>
+            </div>
           </div>
 
           <!-- AI analyzer -->
@@ -824,15 +853,26 @@ var TV_SYMBOL='OANDA:XAUUSD';
 var TV_TFS=['5','15','60','240'];
 var TV_PER=['RSI','MACD.macd','MACD.signal','EMA20','EMA50','EMA200','Stoch.K','Stoch.D','ADX','VWMA','Recommend.All','ATR'];
 var TV_STACKS={M5:[['5',0.3],['15',0.2],['60',0.25],['240',0.25]],M15:[['15',0.3],['60',0.25],['240',0.25],['1W',0.2]]};
-var TFLAB={'5':'M5','15':'M15','60':'H1','240':'H4','1W':'1W'};
+var TFLAB={'5':'M5','15':'M15','60':'H1','240':'H4','1W':'W1'};
 var TFCFG={
   M5:{key:'M5',min:5,okx:'5m',gate:'5m',cb:300,macroKey:'M15',macroLabel:'M15',tvNum:'5'},
-  M15:{key:'M15',min:15,okx:'15m',gate:'15m',cb:900,macroKey:'H1',macroLabel:'H1',tvNum:'15'}
+  M15:{key:'M15',min:15,okx:'15m',gate:'15m',cb:900,macroKey:'H1',macroLabel:'H1',tvNum:'15'},
+  H1:{key:'H1',min:60,okx:'1H',gate:'1h',cb:3600,macroKey:'H4',macroLabel:'H4',tvNum:'60'},
+  H4:{key:'H4',min:240,okx:'4H',gate:'4h',cb:14400,macroKey:'D1',macroLabel:'D1',tvNum:'240'},
+  D1:{key:'D1',min:1440,okx:'1D',gate:'1d',cb:86400,macroKey:'W1',macroLabel:'W1',tvNum:'1D'},
+  W1:{key:'W1',min:10080,okx:'1W',gate:'1w',cb:604800,macroKey:'D1',macroLabel:'D1',tvNum:'1W'}
 };
-var KEYS=['M5','M15','H1'];
-var BUCKET={M5:300000,M15:900000,H1:3600000};
-var BARS={M5:{okx:'5m',gate:'5m',cb:300},M15:{okx:'15m',gate:'15m',cb:900},H1:{okx:'1H',gate:'1h',cb:3600}};
-var SYSPROMPT='You are an ICT / SMC signal analyst for XAUUSD (gold). You receive a 7-point formula computed on real 5m, 15m and H1 gold candles aligned to the live TradingView spot price, plus TradingView indicator context. The formula: ICT = fair value gap holding near price; MSNR = price testing a major 40-bar support/resistance zone; SMC = break of structure; CRT = range sweep with a close back inside; SMT = gold vs PAXG divergence at a swing extreme; LIQ = liquidity sweep; CISD = delivery shift (close through the open of the last opposing candle). Follow the formula: a BUY or SELL needs at least 4 of the 7 checks aligned on the same side, and you must not invent checks that are off. Use the TradingView context (EMA20/50/200, RSI, MACD, ADX) only as supporting evidence. Reply with strict JSON and nothing else: {"signal":"BUY"|"SELL"|"NO_TRADE","confidence":0-100,"reasoning":"max 90 words, plain English, name the checks that aligned and the ones missing","entry":number,"stopLoss":number,"tp1":number,"tp2":number}. Levels: entry = current price; stopLoss beyond the nearest swing (about 1x the recent 5m range) on the wrong side of entry; tp1 at least 1x risk, tp2 at least 2x risk; if NO_TRADE set entry, stopLoss, tp1 and tp2 to null.';
+var KEYS=['M5','M15','H1','H4','D1','W1'];
+var BUCKET={M5:300000,M15:900000,H1:3600000,H4:14400000,D1:86400000,W1:604800000};
+var BARS={
+  M5:{okx:'5m',gate:'5m',cb:300},
+  M15:{okx:'15m',gate:'15m',cb:900},
+  H1:{okx:'1H',gate:'1h',cb:3600},
+  H4:{okx:'4H',gate:'4h',cb:14400},
+  D1:{okx:'1D',gate:'1d',cb:86400},
+  W1:{okx:'1W',gate:'1w',cb:604800}
+};
+var SYSPROMPT='You are an ICT / SMC signal analyst for XAUUSD (gold). You receive a 7-point formula computed on real multi-timeframe gold candles (Entry and Macro) aligned to the live TradingView spot price, plus TradingView indicator context. The formula: ICT = fair value gap holding near price; MSNR = price testing a major 40-bar support/resistance zone; SMC = break of structure; CRT = range sweep with a close back inside; SMT = gold vs PAXG divergence at a swing extreme; LIQ = liquidity sweep; CISD = delivery shift (close through the open of the last opposing candle). Compare entryAnalysis and macroAnalysis (mtfAlignment): if Entry and Macro conflict on direction, lower confidence or return NO_TRADE unless strong liquidity sweep + CISD supports a counter-trend scalp; explicitly mention both timeframes in reasoning. Follow the formula: a BUY or SELL needs at least 4 of the 7 checks aligned on the same side, and you must not invent checks that are off. Use the TradingView context (EMA20/50/200, RSI, MACD, ADX) only as supporting evidence. Reply with strict JSON and nothing else: {"signal":"BUY"|"SELL"|"NO_TRADE","confidence":0-100,"reasoning":"max 90 words, plain English, name the checks that aligned and the ones missing","entry":number,"stopLoss":number,"tp1":number,"tp2":number}. Levels: entry = current price; stopLoss beyond the nearest swing (about 1x the recent 5m range) on the wrong side of entry; tp1 at least 1x risk, tp2 at least 2x risk; if NO_TRADE set entry, stopLoss, tp1 and tp2 to null.';
 var DEFAULT_MODEL={openai:'gpt-4o-mini',openrouter:'google/gemini-2.5-flash',gemini:'gemini-3.5-flash',custom:''};
 var GEMINI_HOST='https://generativelanguage.googleapis.com/v1beta/models/';
 
@@ -843,10 +883,10 @@ var STORE={
 var WORKER_BASE=(STORE.get('xaudesk.worker',DEFAULT_WORKER)||DEFAULT_WORKER).replace(/\/+$/,'');
 
 var S={
-  tf:'M5', tv:null, tvAt:0, tvErr:null, tvPrice:0, xag:null, htf:0,
+  tf:'M5', macroTf:'M15', tv:null, tvAt:0, tvErr:null, tvPrice:0, xag:null, htf:0,
   smart:(function(){ var d=STORE.get('xaudesk.smart',null)||{}; return {htf:d.htf!==false,skipMsnr:d.skipMsnr!==false,atrStop:d.atrStop!==false,session:d.session!==false}; })(),
-  hist:{M5:[],M15:[],H1:[]}, cmp:{M5:[],M15:[],H1:[]}, candleState:'none', candleSrc:'', candleCmp:'', candleAt:0,
-  live:null, news:null, armed:{ICT:false,MSNR:false,SMC:false,CRT:false,SMT:false,LIQ:false,CISD:false},
+  hist:{M5:[],M15:[],H1:[],H4:[],D1:[],W1:[]}, cmp:{M5:[],M15:[],H1:[],H4:[],D1:[],W1:[]}, candleState:'none', candleSrc:'', candleCmp:'', candleAt:0,
+  live:null, macroAnalysis:null, mtfAlignment:'PENDING', news:null, armed:{ICT:false,MSNR:false,SMC:false,CRT:false,SMT:false,LIQ:false,CISD:false},
   threshold:4, newsGate:true, autoWatch:false, sound:true,
   log:STORE.get('xaudesk.log',[]).filter(function(r){return r.side==='BUY'||r.side==='SELL';}),
   scanning:false, scanStep:-1, view:'chart', lastBar:null, ohlcVerified:false,
@@ -956,15 +996,32 @@ var SOURCES=[
    gold:function(k){return WORKER_BASE+'/candles?src=coinbase&granularity='+BARS[k].cb;},
    goldFb:function(k){return 'https://api.exchange.coinbase.com/products/PAXG-USD/candles?granularity='+BARS[k].cb;},cmp:null}
 ];
+function aggregateBars(rows, bucketMs){
+  if(!rows||!rows.length) return null;
+  var map={}, keys=[], i, r, b, g;
+  for(i=0;i<rows.length;i++){
+    r=rows[i]; b=Math.floor(r.t/bucketMs)*bucketMs;
+    if(!map[b]){ map[b]={t:b,o:r.o,h:r.h,l:r.l,c:r.c,v:r.v||0,closed:true}; keys.push(b); }
+    else { g=map[b]; if(r.h>g.h)g.h=r.h; if(r.l<g.l)g.l=r.l; g.c=r.c; g.v+=(r.v||0); }
+  }
+  keys.sort(function(a,b){return a-b;});
+  return keys.map(function(k){return map[k];});
+}
 function loadSeries(src){
-  var jobs=KEYS.map(function(k){ return getJSON(src.gold(k),9000,src.goldFb?src.goldFb(k):null).then(src.parse); });
+  var jobs=KEYS.map(function(k){ return getJSON(src.gold(k),9000,src.goldFb?src.goldFb(k):null).then(src.parse).catch(function(){ return null; }); });
   var cmpJobs=src.cmp?KEYS.map(function(k){ return getJSON(src.cmp(k),9000,src.cmpFb?src.cmpFb(k):null).then(src.parse).catch(function(){ return null; }); })
                       :KEYS.map(function(){ return Promise.resolve(null); });
   return Promise.all([Promise.allSettled(jobs),Promise.allSettled(cmpJobs)]).then(function(r){
     var g=r[0], c=r[1], out={}, outC={};
-    if(g[0].status!=='fulfilled'||g[0].value.length<60) throw new Error('candles unavailable');
+    var baseM5=(g[0].status==='fulfilled'&&g[0].value)?g[0].value:null;
+    if(!baseM5||baseM5.length<60) throw new Error('candles unavailable');
     KEYS.forEach(function(k,i){
-      out[k]=(g[i].status==='fulfilled'&&g[i].value&&g[i].value.length>20)?g[i].value:null;
+      var val=(g[i].status==='fulfilled'&&g[i].value&&g[i].value.length>20)?g[i].value:null;
+      if(!val&&(k==='H4'||k==='D1'||k==='W1')){
+        var srcRows=(g[2].status==='fulfilled'&&g[2].value)?g[2].value:baseM5;
+        val=aggregateBars(srcRows,BUCKET[k]);
+      }
+      out[k]=val;
       outC[k]=(c[i].status==='fulfilled'&&c[i].value&&c[i].value.length>20)?c[i].value:null;
     });
     return {gold:out,cmp:outC};
@@ -1015,18 +1072,27 @@ function h1Trend(){
 }
 function sessionOkNow(){ var h=new Date().getUTCHours(); return h>=7&&h<16; }
 function smartAny(){ return !!(S.smart.htf||S.smart.skipMsnr||S.smart.atrStop||S.smart.session); }
+function analyzeTf(tfKey, newsBlocked){
+  var cfg=TFCFG[tfKey]||TFCFG.M5, c=S.hist[cfg.key]||S.hist.H1||[], m=S.hist[cfg.macroKey]||S.hist.H1||[];
+  var common={tf:tfKey,macro:cfg.macroLabel,enabled:S.armed,threshold:S.threshold,smart:S.smart,htfTrend:S.htf,sessionOk:sessionOkNow()};
+  if(c.length<45||!S.tvPrice){
+    return {ready:false,side:'NO_TRADE',reason:'no_candles',dir:0,passed:0,enabledCount:0,bull:0,bear:0,score:0,price:S.tvPrice||null,entry:null,sl:null,tp1:null,tp2:null,tp3:null,risk:null,rr:null,invalidation:null,macroBias:'FLAT',items:null,stopMode:null,atr:null,filt:null};
+  }
+  return xdAnalyze({c5:c,d5:alignCmp(c,S.cmp[cfg.key]||[]),cMacro:m,newsBlocked:!!newsBlocked,
+                  tf:common.tf,macro:common.macro,enabled:common.enabled,threshold:common.threshold,smart:common.smart,htfTrend:common.htfTrend,sessionOk:common.sessionOk});
+}
 function recompute(){
-  var cfg=TFCFG[S.tf], c=S.hist[cfg.key]||[], m=S.hist[cfg.macroKey]||[];
+  var macroKey=S.macroTf||(TFCFG[S.tf]&&TFCFG[S.tf].macroKey)||'M15';
   S.news=newsState();
   S.htf=h1Trend();
-  var common={tf:S.tf,macro:cfg.macroLabel,enabled:S.armed,threshold:S.threshold,smart:S.smart,htfTrend:S.htf,sessionOk:sessionOkNow()};
-  if(c.length<45||!S.tvPrice){
-    S.live=xdAnalyze({c5:c.length>=45?c:[],d5:[],cMacro:m,newsBlocked:false,tf:common.tf,macro:common.macro,enabled:common.enabled,threshold:common.threshold,smart:common.smart,htfTrend:common.htfTrend,sessionOk:common.sessionOk});
-    if(c.length<45) S.live={ready:false,side:'NO_TRADE',reason:'no_candles',dir:0,passed:0,enabledCount:0,bull:0,bear:0,score:0,price:S.tvPrice||null,entry:null,sl:null,tp1:null,tp2:null,tp3:null,risk:null,rr:null,invalidation:null,macroBias:'FLAT',items:null,stopMode:null,atr:null,filt:null};
-    return;
+  S.live=analyzeTf(S.tf, S.newsGate && S.news.blocked);
+  S.macroAnalysis=analyzeTf(macroKey, false);
+  if(S.live&&S.live.ready&&S.macroAnalysis&&S.macroAnalysis.ready){
+    var eDir=S.live.dir||0, mDir=S.macroAnalysis.dir||0;
+    S.mtfAlignment=(eDir!==0&&eDir===mDir)?'ALIGNED':((eDir===0||mDir===0)?'NEUTRAL':'CONFLICT');
+  } else {
+    S.mtfAlignment='PENDING';
   }
-  S.live=xdAnalyze({c5:c,d5:alignCmp(c,S.cmp[cfg.key]),cMacro:m,newsBlocked:S.newsGate&&S.news.blocked,
-                  tf:common.tf,macro:common.macro,enabled:common.enabled,threshold:common.threshold,smart:common.smart,htfTrend:common.htfTrend,sessionOk:common.sessionOk});
 }
 function newsState(){
   var now=Date.now(),d=g7(now),dayStart=Date.UTC(d.getUTCFullYear(),d.getUTCMonth(),d.getUTCDate())-7*3600e3;
@@ -1173,7 +1239,7 @@ function tvContextLine(){
   for(i=0;i<st.length;i++){
     var tf=st[i][0], r=tvVal(tf,'RSI'), m=tvVal(tf,'MACD.macd'), s=tvVal(tf,'MACD.signal'), adx=tvVal(tf,'ADX'), rec=tvVal(tf,'Recommend.All'), e20=tvVal(tf,'EMA20'), e50=tvVal(tf,'EMA50');
     if(r==null&&m==null) continue;
-    var t=TFLAB[tf]+': RSI '+fmt(r,1);
+    var t=(TFLAB[tf]||tf)+': RSI '+fmt(r,1);
     if(m!=null&&s!=null) t+=', MACD '+(m>s?'above':'below')+' signal';
     if(adx!=null) t+=', ADX '+fmt(adx,1)+(adx>=25?' trending':adx>=18?' developing':' weak');
     if(e20!=null&&e50!=null) t+=', EMA20 '+(e20>e50?'>':'<')+' EMA50';
@@ -1202,6 +1268,9 @@ function engineNarrative(lv){
     var miss=XD_ORDER.filter(function(k2){ var it2=lv.items[k2]; if(S.smart.skipMsnr&&k2==='MSNR') return false; return S.armed[k2]&&!(it2.on&&it2.dir===lv.dir); });
     p.push('<b style="color:#ffd27a">NO_TRADE</b> — '+lv.passed+' of '+lv.enabledCount+' ICT checks aligned '+(lv.dir>0?'bullish':'bearish')+', '+S.threshold+' needed. Still missing: '+miss.join(', ')+'.');
   }
+  if(S.macroAnalysis&&S.macroAnalysis.ready){
+    p.push('MTF ('+S.tf+' / '+S.macroTf+'): <b>'+S.mtfAlignment+'</b> · Macro bias <b>'+S.macroAnalysis.macroBias+'</b> ('+S.macroAnalysis.side+' · '+S.macroAnalysis.score+'%).');
+  }
   if(lv.enabledCount>0){
     var lines=[];
     for(i=0;i<XD_ORDER.length;i++){
@@ -1226,21 +1295,33 @@ function renderAi(){
   var lv=S.live, el=$('#aiSay');
   if(!lv){ el.innerHTML='<span class="who">AI analysis</span><p>Waiting for TradingView data…</p>'; return; }
   var v=activeView(), html='';
-  if(S.llmBusy) html+='<div class="ai-llm"><span class="who">AI analyst · '+esc(llmLabel())+'</span><p class="thinking">Reading the 7 ICT checks and the TradingView context…</p></div>';
-  else if(v.llm) html+='<div class="ai-llm"><span class="who">AI analyst · '+esc(llmLabel())+'</span><p>'+esc(v.llmReason||'')+'</p><p class="sub">Engine view: '+lv.side+' · '+lv.score+'% · '+lv.passed+'/'+lv.enabledCount+' checks</p></div>';
+  if(S.llmBusy) html+='<div class="ai-llm"><span class="who">AI analyst · '+esc(llmLabel())+'</span><p class="thinking">Reading Entry ('+esc(S.tf)+') + Macro ('+esc(S.macroTf)+') ICT checks and TradingView context…</p></div>';
+  else if(v.llm) html+='<div class="ai-llm"><span class="who">AI analyst · '+esc(llmLabel())+'</span><p>'+esc(v.llmReason||'')+'</p><p class="sub">Engine view: '+lv.side+' · '+lv.score+'% · '+lv.passed+'/'+lv.enabledCount+' checks · MTF '+esc(S.mtfAlignment)+'</p></div>';
   html+='<div class="ai-eng"><span class="who">'+(v.llm?'Engine analysis':'AI analysis · ICT formula engine')+'</span>'+engineNarrative(lv)+'</div>';
   if(S.llmNote) html+='<p class="ai-note">'+esc(S.llmNote)+'</p>';
   el.innerHTML=html;
   el.classList.toggle('llm',!!(v&&v.llm));
 }
+function syncTfCards(){
+  $('#tfEntryLabel').textContent=S.tf;
+  $('#tfMacroLabel').textContent=S.macroTf;
+  if($('#selEntryTf')) $('#selEntryTf').value=S.tf;
+  if($('#selMacroTf')) $('#selMacroTf').value=S.macroTf;
+  $$('.tf-card').forEach(function(card){
+    var isEntry=card.dataset.slot==='entry';
+    card.classList.toggle('active',isEntry);
+    card.setAttribute('aria-pressed',isEntry?'true':'false');
+  });
+}
 function renderSignal(){
   var lv=S.live; if(!lv) return;
+  syncTfCards();
   var v=activeView();
   var badge=$('#sigBadge');
   badge.className='badge '+(v.signal==='BUY'?'buy':v.signal==='SELL'?'sell':'no');
   badge.textContent='• '+v.signal;
-  var cfg=TFCFG[S.tf];
-  $('#sigMeta').textContent='Entry '+S.tf+' / Macro '+cfg.macroLabel+' · HTF/LTF '+(lv.macroBias||'FLAT')+' · TradingView '+TV_SYMBOL+' · GMT+7 '+hms(Date.now());
+  var mBias=(S.macroAnalysis&&S.macroAnalysis.macroBias)||lv.macroBias||'FLAT';
+  $('#sigMeta').textContent='Entry '+S.tf+' / Macro '+S.macroTf+' · MTF '+S.mtfAlignment+' ('+mBias+') · TradingView '+TV_SYMBOL+' · GMT+7 '+hms(Date.now());
   var au=$('#autoState'); au.textContent=S.autoWatch?'ACTIVE':'IDLE'; au.className=S.autoWatch?'active':'';
   $('#rrVal').textContent=v.rr||'–';
   $('#sigScore').textContent=(lv.enabledCount?lv.score+'%':'0%');
@@ -1430,13 +1511,26 @@ function tvPack(){
   });
   return o;
 }
+function lastBarsOf(tfKey, count){
+  var cfg=TFCFG[tfKey]||TFCFG.M5, c=S.hist[cfg.key]||S.hist.H1||[], out=[], i, s=Math.max(0,c.length-(count||6));
+  for(i=s;i<c.length;i++) out.push({t:iso7(c[i].t),o:xr(c[i].o,2),h:xr(c[i].h,2),l:xr(c[i].l,2),c:xr(c[i].c,2)});
+  return out;
+}
+function summarizeEngine(tfKey, res){
+  if(!res||!res.ready) return {tf:tfKey,ready:false,side:'NO_TRADE',score:0};
+  var checks={};
+  XD_ORDER.forEach(function(k){ var it=res.items&&res.items[k]; if(it) checks[k]={armed:!!S.armed[k],on:!!it.on,lean:it.on?(it.dir>0?'bullish':'bearish'):'none',note:it.note}; });
+  return {tf:tfKey,ready:true,side:res.side,dir:res.dir,score:res.score,aligned:res.passed,of:res.enabledCount,macroBias:res.macroBias,checks:checks};
+}
 function llmPayload(lv){
-  var cfg=TFCFG[S.tf], c=S.hist[cfg.key]||[], bars=[], i, s=Math.max(0,c.length-6);
-  for(i=s;i<c.length;i++) bars.push({t:iso7(c[i].t),o:xr(c[i].o,2),h:xr(c[i].h,2),l:xr(c[i].l,2),c:xr(c[i].c,2)});
+  var bars=lastBarsOf(S.tf,6), macroBars=lastBarsOf(S.macroTf,6);
   var checks={};
   XD_ORDER.forEach(function(k){ var it=lv.items[k]; checks[k]={armed:!!S.armed[k],on:!!it.on,lean:it.on?(it.dir>0?'bullish':'bearish'):'none',note:it.note}; });
-  return {symbol:'XAUUSD (chart: TradingView '+TV_SYMBOL+')', timeUtc:new Date().toISOString(), entryTimeframe:S.tf, macroTimeframe:cfg.macroLabel,
-    price:lv.price, macroBias:lv.macroBias, recentBars:bars,
+  return {symbol:'XAUUSD (chart: TradingView '+TV_SYMBOL+')', timeUtc:new Date().toISOString(),
+    entryTimeframe:S.tf, macroTimeframe:S.macroTf, mtfAlignment:S.mtfAlignment,
+    price:lv.price, macroBias:(S.macroAnalysis&&S.macroAnalysis.macroBias)||lv.macroBias,
+    recentBars:bars, recentBarsEntry:bars, recentBarsMacro:macroBars,
+    entryAnalysis:summarizeEngine(S.tf,lv), macroAnalysis:summarizeEngine(S.macroTf,S.macroAnalysis),
     checks:checks, engine:{signal:lv.side,confluencePct:lv.score,aligned:lv.passed,of:lv.enabledCount,threshold:S.threshold,bull:lv.bull,bear:lv.bear,
       levels:lv.entry?{entry:lv.entry,stopLoss:lv.sl,tp1:lv.tp1,tp2:lv.tp2,tp3:lv.tp3,rr:lv.rr}:null},
     tradingViewContext:tvPack()};
@@ -1611,12 +1705,13 @@ function renderCode(){
   var lv=S.live; if(!lv||!lv.ready){ $('#jsonOut').textContent=JSON.stringify({status:lv&&lv.reason?lv.reason:'warming up'},null,2); return; }
   var v=activeView(), checks={};
   XD_ORDER.forEach(function(k){ var it=lv.items[k]; checks[k]={armed:!!S.armed[k],on:!!it.on,lean:it.on?(it.dir>0?'bullish':'bearish'):'none',note:it.note}; });
-  var obj={pair:'XAUUSD', chart:'TradingView '+TV_SYMBOL, worker:WORKER_BASE, generatedAt:iso7(Date.now()), entryTimeframe:S.tf, macroTimeframe:TFCFG[S.tf].macroLabel,
-    price:lv.price, macroBias:lv.macroBias,
+  var obj={pair:'XAUUSD', chart:'TradingView '+TV_SYMBOL, worker:WORKER_BASE, generatedAt:iso7(Date.now()), entryTimeframe:S.tf, macroTimeframe:S.macroTf, mtfAlignment:S.mtfAlignment,
+    price:lv.price, macroBias:(S.macroAnalysis&&S.macroAnalysis.macroBias)||lv.macroBias,
     formula:'ICT + MSNR + SMC + CRT + SMT + LIQ + CISD',
     signal:v.signal, decidedBy:v.by, confluencePct:v.conf, checksAligned:v.aligned+'/'+v.en, threshold:S.threshold, bull:lv.bull, bear:lv.bear,
     levels:v.entry?{entry:v.entry,stopLoss:v.sl,tp1:v.tp1,tp2:v.tp2,tp3:v.tp3,riskReward:v.rr,invalidation:v.invalidation}:null,
     aiReasoning:v.llm?v.llmReason:null, checks:checks,
+    macroAnalysis:summarizeEngine(S.macroTf,S.macroAnalysis),
     smart:{htfTrend:S.htf,filters:S.smart,stopMode:lv.stopMode||null,filterBlock:v.filt||null},
     data:{tradingView:{updatedAt:iso7(S.tvAt),bar:{open:xr(S.tv.open,2),high:xr(S.tv.high,2),low:xr(S.tv.low,2),close:xr(S.tv.close,2)}},
           candles:{source:S.candleSrc,comparison:S.candleCmp||null,updatedAt:S.candleAt?iso7(S.candleAt):null}},
@@ -1712,6 +1807,22 @@ function openOhlc(){
 function closeOhlc(){ $('#ohlcModal').hidden=true; }
 
 /* ---------- events ---------- */
+function applyEntryTf(key){
+  if(!TFCFG[key]||S.tf===key) return;
+  S.tf=key; S.ohlcVerified=false; S.llmResult=null; S.llmNote=null;
+  syncTfCards();
+  mountTV(TFCFG[key].tvNum);
+  S.lastBar=null;
+  recompute(); renderAll();
+  toast('Chart switched to '+key+' — Entry '+key+' / Macro '+S.macroTf);
+}
+function applyMacroTf(key){
+  if(!TFCFG[key]||S.macroTf===key) return;
+  S.macroTf=key; S.llmResult=null; S.llmNote=null;
+  syncTfCards();
+  recompute(); renderAll();
+  toast('Macro switched to '+key+' — AI now compares Entry '+S.tf+' vs Macro '+S.macroTf);
+}
 function bindEvents(){
   $('#btnScan').addEventListener('click',function(){ runScan(false); });
   $('#btnPreset').addEventListener('click',function(){
@@ -1731,16 +1842,13 @@ function bindEvents(){
     toast(S.ohlcVerified?'Bar marked checked for this '+S.tf+' candle':'Bar check cleared');
   });
 
+  if($('#selEntryTf')) $('#selEntryTf').addEventListener('change',function(){ applyEntryTf(this.value); });
+  if($('#selMacroTf')) $('#selMacroTf').addEventListener('change',function(){ applyMacroTf(this.value); });
   $$('.tf-card').forEach(function(b){
-    b.addEventListener('click',function(){
-      var key=b.dataset.tf;
-      if(S.tf===key) return;
-      S.tf=key; S.ohlcVerified=false; S.llmResult=null; S.llmNote=null;
-      $$('.tf-card').forEach(function(x){ var a=x.dataset.tf===S.tf; x.classList.toggle('active',a); x.setAttribute('aria-pressed',a?'true':'false'); });
-      mountTV(TFCFG[key].tvNum);
-      S.lastBar=null;
-      recompute(); renderAll();
-      toast('Chart switched to '+key+' — the 7 ICT checks now read '+key+' candles (macro '+TFCFG[key].macroLabel+')');
+    b.addEventListener('click',function(ev){
+      if(ev.target.closest('select')) return;
+      if(b.dataset.slot==='macro') applyMacroTf(b.dataset.tf);
+      else applyEntryTf(b.dataset.tf);
     });
   });
 
